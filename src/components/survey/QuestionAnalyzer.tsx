@@ -8,45 +8,106 @@ export interface QuestionType {
   isObjective: boolean;
 }
 
-export const analyzeQuestions = (data: any[]): QuestionType[] => {
+export const analyzeQuestions = async (data: any[]): Promise<QuestionType[]> => {
   if (!data || data.length === 0) return [];
 
   const questions: QuestionType[] = [];
   const columns = Object.keys(data[0]);
 
-  columns.forEach(column => {
-    // Skip ID columns
-    if (column.toLowerCase().includes('id') || column.toLowerCase().includes('번호')) {
-      return;
-    }
+  // Prepare data for AI analysis
+  const columnsForAI = columns
+    .filter(column => !column.toLowerCase().includes('id') && !column.toLowerCase().includes('번호'))
+    .map(column => {
+      const values = data.map(row => row[column]).filter(val => val !== null && val !== undefined && val !== '');
+      if (values.length === 0) return null;
+      
+      const uniqueValues = new Set(values);
+      const avgLength = values.reduce((sum, val) => sum + getKoreanAwareLength(String(val)), 0) / values.length;
+      
+      return {
+        column,
+        sampleData: values.slice(0, 10), // 샘플 10개만 전송
+        uniqueCount: uniqueValues.size,
+        avgLength: Math.round(avgLength)
+      };
+    })
+    .filter(Boolean);
 
-    const values = data.map(row => row[column]).filter(val => val !== null && val !== undefined && val !== '');
+  try {
+    // AI 분석 시도
+    const aiResults = await analyzeWithAI(columnsForAI);
     
-    if (values.length === 0) return;
-
-    const uniqueValues = new Set(values);
-    const avgLength = values.reduce((sum, val) => sum + getKoreanAwareLength(String(val)), 0) / values.length;
-    const uniqueRatio = uniqueValues.size / values.length;
-    
-    let questionType: QuestionType['type'];
-    let classificationReason: string;
-    let confidence: number;
-
-    // Enhanced classification logic
-    const classification = classifyQuestion(values, uniqueValues, avgLength, uniqueRatio);
-    
-    questions.push({
-      type: classification.type,
-      column,
-      label: column,
-      data: values,
-      classificationReason: classification.reason,
-      confidence: classification.confidence,
-      isObjective: ['single-choice', 'multiple-choice', 'scale'].includes(classification.type)
+    // AI 결과를 QuestionType 형식으로 변환
+    aiResults.forEach(result => {
+      const values = data.map(row => row[result.column]).filter(val => val !== null && val !== undefined && val !== '');
+      
+      questions.push({
+        type: result.type,
+        column: result.column,
+        label: result.column,
+        data: values,
+        classificationReason: `AI 분석: ${result.reason}`,
+        confidence: result.confidence,
+        isObjective: result.isObjective
+      });
     });
+
+    console.log('AI 분석 완료:', questions.length, '개 문항');
+    return questions;
+    
+  } catch (error) {
+    console.warn('AI 분석 실패, 기존 로직 사용:', error);
+    
+    // AI 분석 실패 시 기존 로직으로 폴백
+    columns.forEach(column => {
+      // Skip ID columns
+      if (column.toLowerCase().includes('id') || column.toLowerCase().includes('번호')) {
+        return;
+      }
+
+      const values = data.map(row => row[column]).filter(val => val !== null && val !== undefined && val !== '');
+      
+      if (values.length === 0) return;
+
+      const uniqueValues = new Set(values);
+      const avgLength = values.reduce((sum, val) => sum + getKoreanAwareLength(String(val)), 0) / values.length;
+      const uniqueRatio = uniqueValues.size / values.length;
+
+      // Enhanced classification logic
+      const classification = classifyQuestion(values, uniqueValues, avgLength, uniqueRatio);
+      
+      questions.push({
+        type: classification.type,
+        column,
+        label: column,
+        data: values,
+        classificationReason: `규칙 기반: ${classification.reason}`,
+        confidence: classification.confidence,
+        isObjective: ['single-choice', 'multiple-choice', 'scale'].includes(classification.type)
+      });
+    });
+
+    return questions;
+  }
+};
+
+// AI 분석 함수
+const analyzeWithAI = async (columns: any[]) => {
+  const response = await fetch(`https://bxmnukwegbimbinalcpp.supabase.co/functions/v1/analyze-survey-questions`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ4bW51a3dlZ2JpbWJpbmFsY3BwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDY3NzM0NDEsImV4cCI6MjA2MjM0OTQ0MX0.qTa2KyZNAxZIDfElackjxsV7qNfNNUB19lZEHohLT9Y`
+    },
+    body: JSON.stringify({ columns })
   });
 
-  return questions;
+  if (!response.ok) {
+    throw new Error(`AI 분석 실패: ${response.status}`);
+  }
+
+  const data = await response.json();
+  return data.results;
 };
 
 // 한국어 길이를 고려한 문자 길이 계산

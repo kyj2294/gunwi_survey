@@ -1,0 +1,158 @@
+import "https://deno.land/x/xhr@0.1.0/mod.ts";
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+
+const openAIApiKey = Deno.env.get('OPENAI_API_KEY');
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
+
+interface AnalysisRequest {
+  columns: Array<{
+    column: string;
+    sampleData: any[];
+    uniqueCount: number;
+    avgLength: number;
+  }>;
+}
+
+interface AnalysisResult {
+  column: string;
+  type: 'single-choice' | 'multiple-choice' | 'scale' | 'short-text' | 'long-text';
+  reason: string;
+  confidence: number;
+  isObjective: boolean;
+}
+
+serve(async (req) => {
+  // Handle CORS preflight requests
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  if (!openAIApiKey) {
+    console.error('OpenAI API key not found');
+    return new Response(JSON.stringify({ error: 'OpenAI API key not configured' }), {
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
+
+  try {
+    const { columns }: AnalysisRequest = await req.json();
+    console.log('Analyzing columns:', columns.map(c => c.column));
+
+    if (!columns || columns.length === 0) {
+      return new Response(JSON.stringify({ error: 'No columns provided' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const prompt = `설문조사 데이터의 컬럼들을 분석해서 각 문항의 유형을 분류해주세요.
+
+분류 기준:
+- single-choice: 객관식 단일선택 (예: 성별, 학년, 만족도 등급)
+- multiple-choice: 객관식 복수선택 (구분자: ,;/｜· 등이 포함된 응답)  
+- scale: 척도형/리커트 (1-5점, 1-7점 등 연속적 숫자)
+- short-text: 주관식 단답 (짧은 텍스트, 고유값 많음)
+- long-text: 주관식 서술형 (긴 텍스트, 평균 50자 이상)
+
+한국어 설문 특성을 고려하여 다음 키워드들도 참고하세요:
+- "중복선택", "복수응답", "다중선택" → multiple-choice
+- "점수", "평점", "만족도" → scale  
+- "의견", "생각", "이유", "설명" → long-text
+
+분석할 컬럼 정보:
+${columns.map(col => `
+컬럼명: ${col.column}
+샘플 데이터: ${col.sampleData.slice(0, 10).join(', ')}
+고유값 개수: ${col.uniqueCount}
+평균 글자수: ${col.avgLength}
+`).join('\n')}
+
+각 컬럼에 대해 정확히 다음 JSON 형식으로 응답해주세요:
+[
+  {
+    "column": "컬럼명",
+    "type": "분류타입",  
+    "reason": "분류 이유",
+    "confidence": 0.8,
+    "isObjective": true
+  }
+]
+
+confidence는 0.0-1.0 사이의 값으로, isObjective는 객관식(single-choice, multiple-choice, scale)일 때 true입니다.`;
+
+    console.log('Sending request to OpenAI...');
+    
+    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${openAIApiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'gpt-4o-mini',
+        messages: [
+          { 
+            role: 'system', 
+            content: '당신은 설문조사 데이터 분석 전문가입니다. 컬럼명과 데이터를 분석해서 문항 유형을 정확히 분류해주세요.' 
+          },
+          { role: 'user', content: prompt }
+        ],
+        temperature: 0.3,
+        max_tokens: 2000,
+      }),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('OpenAI API error:', response.status, errorText);
+      throw new Error(`OpenAI API error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    console.log('OpenAI response received');
+    
+    const aiAnalysis = data.choices[0].message.content;
+    console.log('AI Analysis:', aiAnalysis);
+
+    // JSON 추출 시도
+    let results: AnalysisResult[];
+    try {
+      // JSON 블록 찾기
+      const jsonMatch = aiAnalysis.match(/\[[\s\S]*\]/);
+      if (jsonMatch) {
+        results = JSON.parse(jsonMatch[0]);
+      } else {
+        throw new Error('No JSON array found in response');
+      }
+    } catch (parseError) {
+      console.error('Failed to parse AI response:', parseError);
+      throw new Error('Invalid JSON response from AI');
+    }
+
+    // 결과 검증
+    if (!Array.isArray(results) || results.length !== columns.length) {
+      console.error('Invalid results format or length mismatch');
+      throw new Error('Invalid analysis results');
+    }
+
+    console.log('Analysis completed successfully');
+    return new Response(JSON.stringify({ results }), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+
+  } catch (error) {
+    console.error('Error in analyze-survey-questions function:', error);
+    const errorMessage = error instanceof Error ? error.message : 'Internal server error';
+    return new Response(JSON.stringify({ 
+      error: errorMessage
+    }), {
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
+});

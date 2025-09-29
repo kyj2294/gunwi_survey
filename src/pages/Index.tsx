@@ -9,11 +9,19 @@ const Index = () => {
   const [fileName, setFileName] = useState<string>("");
   const [questions, setQuestions] = useState<QuestionType[]>([]);
 
-  const handleFileUpload = (data: any[], uploadedFileName: string) => {
+  const handleFileUpload = async (data: any[], uploadedFileName: string) => {
     setSurveyData(data);
     setFileName(uploadedFileName);
-    const analyzedQuestions = analyzeQuestions(data);
-    setQuestions(analyzedQuestions);
+    setQuestions([]); // 분석 시작 전 초기화
+    
+    try {
+      const analyzedQuestions = await analyzeQuestions(data);
+      setQuestions(analyzedQuestions);
+    } catch (error) {
+      console.error('문항 분석 중 오류:', error);
+      // 오류 발생 시에도 빈 배열로 설정하여 UI가 정상 작동하도록 함
+      setQuestions([]);
+    }
   };
 
   return (
