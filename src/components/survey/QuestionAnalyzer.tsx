@@ -298,21 +298,61 @@ const getMultipleChoiceStats = (data: any[]) => {
   const counts: Record<string, number> = {};
   
   data.forEach(val => {
-    const choices = String(val).split(/[,;]/).map(choice => choice.trim());
+    if (!val || val === '' || val === null || val === undefined) return;
+    
+    // 한국어 설문에서 자주 사용되는 구분자들로 분리
+    let choices: string[] = [];
+    const strValue = String(val).trim();
+    
+    // 다양한 구분자로 분리: 쉼표, 세미콜론, 슬래시, 한국어 쉼표, "및", "그리고", 줄바꿈 등
+    if (strValue.includes(',')) {
+      choices = strValue.split(',');
+    } else if (strValue.includes(';')) {
+      choices = strValue.split(';');
+    } else if (strValue.includes('/')) {
+      choices = strValue.split('/');
+    } else if (strValue.includes('、')) {
+      choices = strValue.split('、');
+    } else if (strValue.includes(' 및 ')) {
+      choices = strValue.split(' 및 ');
+    } else if (strValue.includes('그리고')) {
+      choices = strValue.split('그리고');
+    } else if (strValue.includes('\n')) {
+      choices = strValue.split('\n');
+    } else {
+      // 구분자가 없으면 단일 값으로 처리
+      choices = [strValue];
+    }
+    
     choices.forEach(choice => {
-      if (choice) {
-        counts[choice] = (counts[choice] || 0) + 1;
+      const cleanChoice = choice.trim();
+      if (cleanChoice && cleanChoice !== '') {
+        counts[cleanChoice] = (counts[cleanChoice] || 0) + 1;
       }
     });
   });
 
+  // 비어있는 결과인 경우 기본 처리
+  if (Object.keys(counts).length === 0) {
+    return {
+      total: data.length,
+      distribution: [{
+        name: '데이터 없음',
+        value: 0,
+        percentage: '0.0'
+      }]
+    };
+  }
+
   return {
     total: data.length,
-    distribution: Object.entries(counts).map(([key, value]) => ({
-      name: key,
-      value,
-      percentage: (value / data.length * 100).toFixed(1)
-    }))
+    distribution: Object.entries(counts)
+      .sort(([,a], [,b]) => b - a) // 선택 횟수 기준 내림차순 정렬
+      .map(([key, value]) => ({
+        name: key,
+        value,
+        percentage: (value / data.length * 100).toFixed(1)
+      }))
   };
 };
 
