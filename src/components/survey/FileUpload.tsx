@@ -3,6 +3,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Upload, FileText, CheckCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import Papa from "papaparse";
+import * as XLSX from "xlsx";
 
 interface FileUploadProps {
   onFileUpload: (data: any[], fileName: string) => void;
@@ -40,6 +42,84 @@ export const FileUpload = ({ onFileUpload }: FileUploadProps) => {
     }
   }, []);
 
+  const parseExcelFile = (file: File): Promise<any[]> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target?.result as ArrayBuffer);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const sheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[sheetName];
+          const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+          
+          if (jsonData.length < 2) {
+            reject(new Error("파일에 데이터가 충분하지 않습니다. 최소 헤더와 1개 이상의 데이터 행이 필요합니다."));
+            return;
+          }
+          
+          // Convert to object format with headers
+          const headers = jsonData[0] as string[];
+          const dataRows = jsonData.slice(1).filter(row => 
+            Array.isArray(row) && row.some(cell => cell !== null && cell !== undefined && cell !== "")
+          );
+          
+          const formattedData = dataRows.map(row => {
+            const obj: any = {};
+            headers.forEach((header, index) => {
+              if (header && header.trim() !== "") {
+                obj[header.trim()] = row[index] || "";
+              }
+            });
+            return obj;
+          });
+          
+          resolve(formattedData);
+        } catch (error) {
+          reject(error);
+        }
+      };
+      reader.onerror = () => reject(new Error("파일을 읽을 수 없습니다."));
+      reader.readAsArrayBuffer(file);
+    });
+  };
+
+  const parseCSVFile = (file: File): Promise<any[]> => {
+    return new Promise((resolve, reject) => {
+      Papa.parse(file, {
+        header: true,
+        skipEmptyLines: true,
+        encoding: "UTF-8",
+        complete: (results) => {
+          if (results.errors.length > 0) {
+            reject(new Error(`CSV 파싱 오류: ${results.errors[0].message}`));
+            return;
+          }
+          
+          if (!results.data || results.data.length === 0) {
+            reject(new Error("파일에 데이터가 없습니다."));
+            return;
+          }
+          
+          // Filter out completely empty rows
+          const filteredData = results.data.filter(row => 
+            Object.values(row).some(value => 
+              value !== null && value !== undefined && String(value).trim() !== ""
+            )
+          );
+          
+          if (filteredData.length === 0) {
+            reject(new Error("유효한 데이터가 없습니다."));
+            return;
+          }
+          
+          resolve(filteredData);
+        },
+        error: (error) => reject(error)
+      });
+    });
+  };
+
   const handleFile = async (file: File) => {
     if (!file.name.match(/\.(csv|xlsx?|tsv)$/i)) {
       toast({
@@ -53,78 +133,37 @@ export const FileUpload = ({ onFileUpload }: FileUploadProps) => {
     setIsUploading(true);
     
     try {
-      // For demo purposes, we'll create sample data
-      // In a real app, you'd parse the actual file here
-      const sampleData = generateSampleSurveyData();
+      let parsedData: any[];
       
-      setTimeout(() => {
-        onFileUpload(sampleData, file.name);
-        setUploadedFile(file.name);
-        setIsUploading(false);
-        toast({
-          title: "파일 업로드 완료",
-          description: `${file.name}이 성공적으로 분석되었습니다.`,
-        });
-      }, 1500);
+      if (file.name.match(/\.(xlsx?|xls)$/i)) {
+        parsedData = await parseExcelFile(file);
+      } else if (file.name.match(/\.(csv|tsv)$/i)) {
+        parsedData = await parseCSVFile(file);
+      } else {
+        throw new Error("지원하지 않는 파일 형식입니다.");
+      }
+      
+      if (parsedData.length === 0) {
+        throw new Error("파일에 유효한 데이터가 없습니다.");
+      }
+      
+      onFileUpload(parsedData, file.name);
+      setUploadedFile(file.name);
+      setIsUploading(false);
+      toast({
+        title: "파일 업로드 완료",
+        description: `${file.name}이 성공적으로 분석되었습니다. (${parsedData.length}개 응답)`,
+      });
     } catch (error) {
       setIsUploading(false);
       toast({
         title: "업로드 실패",
-        description: "파일을 읽는 중 오류가 발생했습니다.",
+        description: error instanceof Error ? error.message : "파일을 읽는 중 오류가 발생했습니다.",
         variant: "destructive",
       });
     }
   };
 
-  const generateSampleSurveyData = () => {
-    return [
-      {
-        "참여자ID": "P001",
-        "성별": "남성",
-        "연령대": "20-29",
-        "선호브랜드(다중선택)": "브랜드A,브랜드C",
-        "만족도(5점척도)": 4,
-        "개선사항": "더 빠른 배송",
-        "추가의견": "전반적으로 만족하지만 배송 속도 개선이 필요합니다. 제품 품질은 우수하다고 생각합니다."
-      },
-      {
-        "참여자ID": "P002",
-        "성별": "여성",
-        "연령대": "30-39",
-        "선호브랜드(다중선택)": "브랜드B",
-        "만족도(5점척도)": 5,
-        "개선사항": "가격 경쟁력",
-        "추가의견": "가격 대비 품질이 뛰어나고 고객 서비스도 친절합니다."
-      },
-      {
-        "참여자ID": "P003",
-        "성별": "남성",
-        "연령대": "40-49",
-        "선호브랜드(다중선택)": "브랜드A,브랜드B,브랜드D",
-        "만족도(5점척도)": 3,
-        "개선사항": "제품 다양성",
-        "추가의견": "제품 선택의 폭이 더 넓어졌으면 좋겠습니다."
-      },
-      {
-        "참여자ID": "P004",
-        "성별": "여성",
-        "연령대": "20-29",
-        "선호브랜드(다중선택)": "브랜드C,브랜드D",
-        "만족도(5점척도)": 4,
-        "개선사항": "고객서비스",
-        "추가의견": "제품은 만족하지만 고객 서비스 응답 시간이 길어서 아쉽습니다."
-      },
-      {
-        "참여자ID": "P005",
-        "성별": "남성",
-        "연령대": "30-39",
-        "선호브랜드(다중선택)": "브랜드A",
-        "만족도(5점척도)": 5,
-        "개선사항": "없음",
-        "추가의견": "모든 면에서 만족하며 지속적으로 이용할 예정입니다."
-      }
-    ];
-  };
 
   return (
     <Card className="border-2 border-dashed border-border transition-colors duration-200 hover:border-primary/50">
