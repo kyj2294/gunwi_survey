@@ -37,15 +37,25 @@ export const MultipleChoiceChart = ({ title, data, total }: MultipleChoiceChartP
         <div className="h-80 mb-6">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
-              layout="horizontal"
               data={data}
-              margin={{ top: 20, right: 30, left: 100, bottom: 5 }}
+              margin={{ top: 20, right: 30, left: 20, bottom: 60 }}
             >
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis type="number" />
-              <YAxis type="category" dataKey="name" width={120} />
+              <XAxis 
+                dataKey="name" 
+                angle={-45} 
+                textAnchor="end" 
+                height={80}
+                interval={0}
+                fontSize={12}
+              />
+              <YAxis />
               <Tooltip content={<CustomTooltip />} />
-              <Bar dataKey="value" fill="hsl(var(--chart-2))" />
+              <Bar 
+                dataKey="value" 
+                fill="hsl(var(--chart-2))" 
+                radius={[4, 4, 0, 0]}
+              />
             </BarChart>
           </ResponsiveContainer>
         </div>
