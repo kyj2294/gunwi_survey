@@ -44,11 +44,43 @@ export const SingleChoiceChart = ({ title, data, total }: SingleChoiceChartProps
         <CardDescription>총 응답자: {total}명</CardDescription>
       </CardHeader>
       <CardContent>
-        <Tabs defaultValue="pie" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
+        <Tabs defaultValue="donut" className="w-full">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="donut">도넛 차트</TabsTrigger>
             <TabsTrigger value="pie">파이 차트</TabsTrigger>
-            <TabsTrigger value="bar">가로 차트</TabsTrigger>
+            <TabsTrigger value="bar">세로 차트</TabsTrigger>
           </TabsList>
+          
+          <TabsContent value="donut" className="space-y-4">
+            <div className="h-80">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={data}
+                    cx="50%"
+                    cy="50%"
+                    labelLine={false}
+                    label={({ name, percentage }) => `${name} (${percentage}%)`}
+                    outerRadius={100}
+                    innerRadius={60}
+                    fill="#8884d8"
+                    dataKey="value"
+                  >
+                    {data.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip content={<CustomTooltip />} />
+                  <text x="50%" y="50%" textAnchor="middle" dominantBaseline="middle" className="fill-foreground text-2xl font-bold">
+                    {total}
+                  </text>
+                  <text x="50%" y="50%" dy="20" textAnchor="middle" dominantBaseline="middle" className="fill-muted-foreground text-sm">
+                    총 응답
+                  </text>
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          </TabsContent>
           
           <TabsContent value="pie" className="space-y-4">
             <div className="h-80">
@@ -78,15 +110,21 @@ export const SingleChoiceChart = ({ title, data, total }: SingleChoiceChartProps
             <div className="h-80">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
-                  layout="horizontal"
                   data={data}
-                  margin={{ top: 20, right: 30, left: 60, bottom: 5 }}
+                  margin={{ top: 20, right: 30, left: 20, bottom: 60 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis type="number" />
-                  <YAxis type="category" dataKey="name" width={80} />
+                  <XAxis 
+                    dataKey="name" 
+                    angle={-45}
+                    textAnchor="end"
+                    height={80}
+                    interval={0}
+                    fontSize={12}
+                  />
+                  <YAxis />
                   <Tooltip content={<CustomTooltip />} />
-                  <Bar dataKey="value" fill="hsl(var(--chart-1))" />
+                  <Bar dataKey="value" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
