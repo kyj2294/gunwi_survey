@@ -3,6 +3,9 @@ export interface QuestionType {
   column: string;
   label: string;
   data: any[];
+  classificationReason: string;
+  confidence: number;
+  isObjective: boolean;
 }
 
 export const analyzeQuestions = (data: any[]): QuestionType[] => {
@@ -22,56 +25,176 @@ export const analyzeQuestions = (data: any[]): QuestionType[] => {
     if (values.length === 0) return;
 
     const uniqueValues = new Set(values);
-    const avgLength = values.reduce((sum, val) => sum + String(val).length, 0) / values.length;
+    const avgLength = values.reduce((sum, val) => sum + getKoreanAwareLength(String(val)), 0) / values.length;
+    const uniqueRatio = uniqueValues.size / values.length;
     
     let questionType: QuestionType['type'];
+    let classificationReason: string;
+    let confidence: number;
 
-    // Long text detection (average length > 50 characters)
-    if (avgLength > 50) {
-      questionType = 'long-text';
-    }
-    // Scale detection (numbers 1-10 or similar patterns)
-    else if (isScaleQuestion(values)) {
-      questionType = 'scale';
-    }
-    // Multiple choice detection (comma-separated values)
-    else if (hasMultipleChoices(values)) {
-      questionType = 'multiple-choice';
-    }
-    // Short text detection (unique values > 80% of total)
-    else if (uniqueValues.size / values.length > 0.8 && avgLength > 5) {
-      questionType = 'short-text';
-    }
-    // Single choice (limited unique values)
-    else {
-      questionType = 'single-choice';
-    }
-
+    // Enhanced classification logic
+    const classification = classifyQuestion(values, uniqueValues, avgLength, uniqueRatio);
+    
     questions.push({
-      type: questionType,
+      type: classification.type,
       column,
       label: column,
-      data: values
+      data: values,
+      classificationReason: classification.reason,
+      confidence: classification.confidence,
+      isObjective: ['single-choice', 'multiple-choice', 'scale'].includes(classification.type)
     });
   });
 
   return questions;
 };
 
-const isScaleQuestion = (values: any[]): boolean => {
-  const numericValues = values.filter(val => !isNaN(Number(val)));
-  if (numericValues.length < values.length * 0.8) return false;
+// 한국어 길이를 고려한 문자 길이 계산
+const getKoreanAwareLength = (text: string): number => {
+  // 한글 문자는 2배 가중치, 영문/숫자는 1배
+  let length = 0;
+  for (const char of text) {
+    if (/[가-힣]/.test(char)) {
+      length += 2;
+    } else {
+      length += 1;
+    }
+  }
+  return length;
+};
+
+// 향상된 문항 분류 함수
+const classifyQuestion = (values: any[], uniqueValues: Set<any>, avgLength: number, uniqueRatio: number) => {
+  // 1. 장문형 텍스트 (평균 길이 > 100자 또는 한국어 기준 50자)
+  if (avgLength > 100 || (avgLength > 50 && hasKoreanText(values))) {
+    return {
+      type: 'long-text' as const,
+      reason: `평균 글자 수 ${Math.round(avgLength)}자로 장문형 응답으로 판단`,
+      confidence: avgLength > 150 ? 0.95 : 0.8
+    };
+  }
+
+  // 2. 척도형 문항 검사 (개선된 로직)
+  const scaleResult = isEnhancedScaleQuestion(values);
+  if (scaleResult.isScale) {
+    return {
+      type: 'scale' as const,
+      reason: scaleResult.reason,
+      confidence: scaleResult.confidence
+    };
+  }
+
+  // 3. 다중선택 문항 검사 (개선된 구분자)
+  const multipleResult = hasEnhancedMultipleChoices(values);
+  if (multipleResult.hasMultiple) {
+    return {
+      type: 'multiple-choice' as const,
+      reason: multipleResult.reason,
+      confidence: multipleResult.confidence
+    };
+  }
+
+  // 4. 단답형 vs 객관식 구분 (개선된 로직)
+  if (uniqueRatio > 0.7 && avgLength > 3) {
+    const koreanTextRatio = values.filter(val => hasKoreanText([val])).length / values.length;
+    return {
+      type: 'short-text' as const,
+      reason: `고유값 비율 ${(uniqueRatio * 100).toFixed(1)}%, 평균 ${Math.round(avgLength)}자로 단답형으로 판단`,
+      confidence: koreanTextRatio > 0.5 ? 0.85 : 0.7
+    };
+  }
+
+  // 5. 단일선택 (객관식)
+  return {
+    type: 'single-choice' as const,
+    reason: `${uniqueValues.size}개의 선택지, 고유값 비율 ${(uniqueRatio * 100).toFixed(1)}%로 객관식으로 판단`,
+    confidence: uniqueRatio < 0.3 ? 0.9 : 0.7
+  };
+};
+
+// 한국어 텍스트 포함 여부 확인
+const hasKoreanText = (values: any[]): boolean => {
+  return values.some(val => /[가-힣]/.test(String(val)));
+};
+
+// 향상된 척도형 문항 검사
+const isEnhancedScaleQuestion = (values: any[]) => {
+  const numericValues = values.filter(val => {
+    const num = Number(val);
+    return !isNaN(num) && isFinite(num);
+  });
+  
+  if (numericValues.length < values.length * 0.7) {
+    return { isScale: false, reason: '', confidence: 0 };
+  }
 
   const numbers = numericValues.map(val => Number(val));
   const min = Math.min(...numbers);
   const max = Math.max(...numbers);
+  const range = max - min;
   
-  // Scale questions typically have a range of 3-10 and start from 1 or 0
-  return (max - min >= 2 && max - min <= 10) && (min === 0 || min === 1);
+  // 척도 패턴 검사
+  const isValidRange = range >= 2 && range <= 10;
+  const startsFromLowNumber = min >= 0 && min <= 2;
+  const hasConsecutiveNumbers = checkConsecutiveNumbers(numbers);
+  
+  if (isValidRange && startsFromLowNumber && hasConsecutiveNumbers) {
+    return {
+      isScale: true,
+      reason: `${min}-${max}점 척도 (범위: ${range})`,
+      confidence: hasConsecutiveNumbers ? 0.9 : 0.7
+    };
+  }
+  
+  return { isScale: false, reason: '', confidence: 0 };
 };
 
-const hasMultipleChoices = (values: any[]): boolean => {
-  return values.some(val => String(val).includes(',') || String(val).includes(';'));
+// 연속된 숫자 패턴 확인
+const checkConsecutiveNumbers = (numbers: number[]): boolean => {
+  const uniqueNumbers = [...new Set(numbers)].sort((a, b) => a - b);
+  if (uniqueNumbers.length < 3) return false;
+  
+  let consecutiveCount = 1;
+  for (let i = 1; i < uniqueNumbers.length; i++) {
+    if (uniqueNumbers[i] === uniqueNumbers[i-1] + 1) {
+      consecutiveCount++;
+    } else {
+      consecutiveCount = 1;
+    }
+  }
+  
+  return consecutiveCount >= 3;
+};
+
+// 향상된 다중선택 검사
+const hasEnhancedMultipleChoices = (values: any[]) => {
+  const multipleIndicators = [',', ';', '/', '｜', '·'];
+  let multipleCount = 0;
+  let totalSeparators = 0;
+  
+  values.forEach(val => {
+    const str = String(val);
+    const hasMultiple = multipleIndicators.some(indicator => str.includes(indicator));
+    if (hasMultiple) {
+      multipleCount++;
+      // 구분자 개수 계산
+      multipleIndicators.forEach(indicator => {
+        totalSeparators += (str.split(indicator).length - 1);
+      });
+    }
+  });
+  
+  const multipleRatio = multipleCount / values.length;
+  
+  if (multipleRatio > 0.3) {
+    return {
+      hasMultiple: true,
+      reason: `응답의 ${(multipleRatio * 100).toFixed(1)}%에서 다중선택 구분자 발견`,
+      confidence: multipleRatio > 0.7 ? 0.95 : 0.8
+    };
+  }
+  
+  return { hasMultiple: false, reason: '', confidence: 0 };
 };
 
 export const getQuestionStats = (question: QuestionType) => {

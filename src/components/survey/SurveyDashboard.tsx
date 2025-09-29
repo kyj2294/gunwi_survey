@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, FileText, BarChart3, MessageSquare } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Users, FileText, BarChart3, MessageSquare, HelpCircle, Target, CheckSquare, Type } from "lucide-react";
 import { QuestionType, getQuestionStats } from "./QuestionAnalyzer";
 import { SingleChoiceChart } from "./charts/SingleChoiceChart";
 import { MultipleChoiceChart } from "./charts/MultipleChoiceChart";
@@ -19,6 +20,42 @@ export const SurveyDashboard = ({ questions, totalResponses }: SurveyDashboardPr
     'scale': questions.filter(q => q.type === 'scale').length,
     'short-text': questions.filter(q => q.type === 'short-text').length,
     'long-text': questions.filter(q => q.type === 'long-text').length,
+  };
+
+  // 문항 유형별 아이콘
+  const getQuestionTypeIcon = (type: QuestionType['type']) => {
+    switch (type) {
+      case 'single-choice':
+        return <Target className="h-4 w-4 text-blue-500" />;
+      case 'multiple-choice':
+        return <CheckSquare className="h-4 w-4 text-green-500" />;
+      case 'scale':
+        return <BarChart3 className="h-4 w-4 text-purple-500" />;
+      case 'short-text':
+        return <Type className="h-4 w-4 text-orange-500" />;
+      case 'long-text':
+        return <FileText className="h-4 w-4 text-red-500" />;
+      default:
+        return <HelpCircle className="h-4 w-4 text-gray-500" />;
+    }
+  };
+
+  // 문항 유형 라벨
+  const getQuestionTypeLabel = (type: QuestionType['type']) => {
+    switch (type) {
+      case 'single-choice':
+        return '단일선택';
+      case 'multiple-choice':
+        return '다중선택';
+      case 'scale':
+        return '척도형';
+      case 'short-text':
+        return '단답형';
+      case 'long-text':
+        return '장문형';
+      default:
+        return '미분류';
+    }
   };
 
   const renderChart = (question: QuestionType) => {
@@ -129,9 +166,40 @@ export const SurveyDashboard = ({ questions, totalResponses }: SurveyDashboardPr
       {/* Question Analysis Charts */}
       <div className="space-y-8">
         {questions.map((question, index) => (
-          <div key={`${question.column}-${index}`}>
-            {renderChart(question)}
-          </div>
+          <Card key={`${question.column}-${index}`} className="w-full">
+            <CardHeader className="space-y-3">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-lg font-medium">
+                  {question.label}
+                </CardTitle>
+                <div className="flex items-center gap-2">
+                  {getQuestionTypeIcon(question.type)}
+                  <Badge 
+                    variant={question.isObjective ? "default" : "secondary"}
+                    className="text-xs"
+                  >
+                    {question.isObjective ? "객관식" : "주관식"}
+                  </Badge>
+                  <Badge 
+                    variant="outline" 
+                    className="text-xs"
+                  >
+                    {getQuestionTypeLabel(question.type)}
+                  </Badge>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <HelpCircle className="h-4 w-4" />
+                <span>{question.classificationReason}</span>
+                <Badge variant="outline" className="text-xs ml-auto">
+                  신뢰도 {Math.round(question.confidence * 100)}%
+                </Badge>
+              </div>
+            </CardHeader>
+            <CardContent>
+              {renderChart(question)}
+            </CardContent>
+          </Card>
         ))}
       </div>
 
