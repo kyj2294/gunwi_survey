@@ -1,7 +1,6 @@
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip, Area, AreaChart } from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Progress } from "@/components/ui/progress";
 
 interface SingleChoiceChartProps {
   title: string;
@@ -38,8 +37,6 @@ export const SingleChoiceChart = ({ title, data, total }: SingleChoiceChartProps
     return null;
   };
 
-  const maxValue = Math.max(...data.map(item => item.value));
-
   return (
     <Card>
       <CardHeader>
@@ -47,68 +44,72 @@ export const SingleChoiceChart = ({ title, data, total }: SingleChoiceChartProps
         <CardDescription>총 응답자: {total}명</CardDescription>
       </CardHeader>
       <CardContent>
-        <Tabs defaultValue="horizontal" className="w-full">
+        <Tabs defaultValue="donut" className="w-full">
           <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="horizontal">가로 막대</TabsTrigger>
-            <TabsTrigger value="progress">진행 표시바</TabsTrigger>
-            <TabsTrigger value="area">영역 차트</TabsTrigger>
+            <TabsTrigger value="donut">도넛 차트</TabsTrigger>
+            <TabsTrigger value="pie">파이 차트</TabsTrigger>
+            <TabsTrigger value="bar">세로 차트</TabsTrigger>
           </TabsList>
           
-          <TabsContent value="horizontal" className="space-y-4">
+          <TabsContent value="donut" className="space-y-4">
             <div className="h-80">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  layout="horizontal"
-                  data={data}
-                  margin={{ top: 20, right: 30, left: 100, bottom: 20 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis type="number" />
-                  <YAxis type="category" dataKey="name" width={120} />
+                <PieChart>
+                  <Pie
+                    data={data}
+                    cx="50%"
+                    cy="50%"
+                    labelLine={false}
+                    label={({ name, percentage }) => `${name} (${percentage}%)`}
+                    outerRadius={100}
+                    innerRadius={60}
+                    fill="#8884d8"
+                    dataKey="value"
+                  >
+                    {data.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                    ))}
+                  </Pie>
                   <Tooltip content={<CustomTooltip />} />
-                  <Bar 
-                    dataKey="value" 
-                    fill="hsl(var(--chart-1))" 
-                    radius={[0, 8, 8, 0]}
-                  />
-                </BarChart>
+                  <text x="50%" y="50%" textAnchor="middle" dominantBaseline="middle" className="fill-foreground text-2xl font-bold">
+                    {total}
+                  </text>
+                  <text x="50%" y="50%" dy="20" textAnchor="middle" dominantBaseline="middle" className="fill-muted-foreground text-sm">
+                    총 응답
+                  </text>
+                </PieChart>
               </ResponsiveContainer>
             </div>
           </TabsContent>
           
-          <TabsContent value="progress" className="space-y-4">
-            <div className="space-y-6 p-4">
-              {data.map((item, index) => (
-                <div key={item.name} className="space-y-2">
-                  <div className="flex justify-between items-center">
-                    <span className="font-medium text-sm">{item.name}</span>
-                    <span className="text-sm text-muted-foreground">{item.value}명 ({item.percentage}%)</span>
-                  </div>
-                  <div className="relative">
-                    <Progress 
-                      value={(item.value / maxValue) * 100} 
-                      className="h-3"
-                      style={{ 
-                        '--progress-foreground': COLORS[index % COLORS.length] 
-                      } as React.CSSProperties}
-                    />
-                    <div 
-                      className="absolute inset-0 h-3 rounded-full opacity-80"
-                      style={{ 
-                        background: `linear-gradient(90deg, ${COLORS[index % COLORS.length]} 0%, transparent 100%)`,
-                        width: `${(item.value / maxValue) * 100}%`
-                      }}
-                    />
-                  </div>
-                </div>
-              ))}
+          <TabsContent value="pie" className="space-y-4">
+            <div className="h-80">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={data}
+                    cx="50%"
+                    cy="50%"
+                    labelLine={false}
+                    label={({ name, percentage }) => `${name} (${percentage}%)`}
+                    outerRadius={80}
+                    fill="#8884d8"
+                    dataKey="value"
+                  >
+                    {data.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip content={<CustomTooltip />} />
+                </PieChart>
+              </ResponsiveContainer>
             </div>
           </TabsContent>
           
-          <TabsContent value="area" className="space-y-4">
+          <TabsContent value="bar" className="space-y-4">
             <div className="h-80">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart
+                <BarChart
                   data={data}
                   margin={{ top: 20, right: 30, left: 20, bottom: 60 }}
                 >
@@ -123,15 +124,8 @@ export const SingleChoiceChart = ({ title, data, total }: SingleChoiceChartProps
                   />
                   <YAxis />
                   <Tooltip content={<CustomTooltip />} />
-                  <Area 
-                    type="monotone" 
-                    dataKey="value" 
-                    stroke="hsl(var(--chart-1))" 
-                    fill="hsl(var(--chart-1))"
-                    fillOpacity={0.6}
-                    strokeWidth={3}
-                  />
-                </AreaChart>
+                  <Bar dataKey="value" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
+                </BarChart>
               </ResponsiveContainer>
             </div>
           </TabsContent>
@@ -139,17 +133,17 @@ export const SingleChoiceChart = ({ title, data, total }: SingleChoiceChartProps
 
         <div className="mt-6 space-y-2">
           <h4 className="font-medium">상세 결과</h4>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+          <div className="space-y-2">
             {data.map((item, index) => (
-              <div key={item.name} className="flex items-center justify-between p-3 rounded-lg bg-muted/30 border">
-                <div className="flex items-center gap-3">
+              <div key={item.name} className="flex items-center justify-between p-2 rounded bg-muted/30">
+                <div className="flex items-center gap-2">
                   <div 
-                    className="w-4 h-4 rounded-full shadow-sm" 
+                    className="w-3 h-3 rounded-full" 
                     style={{ backgroundColor: COLORS[index % COLORS.length] }}
                   />
-                  <span className="font-medium">{item.name}</span>
+                  <span>{item.name}</span>
                 </div>
-                <div className="text-sm font-semibold">
+                <div className="text-sm text-muted-foreground">
                   {item.value}명 ({item.percentage}%)
                 </div>
               </div>
