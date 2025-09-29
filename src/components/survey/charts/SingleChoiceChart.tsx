@@ -1,4 +1,4 @@
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend, BarChart, Bar, XAxis, YAxis, CartesianGrid, Treemap } from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -45,9 +45,8 @@ export const SingleChoiceChart = ({ title, data, total }: SingleChoiceChartProps
       </CardHeader>
       <CardContent>
         <Tabs defaultValue="donut" className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="donut">도넛 차트</TabsTrigger>
-            <TabsTrigger value="treemap">트리맵 차트</TabsTrigger>
             <TabsTrigger value="bar">세로 차트</TabsTrigger>
           </TabsList>
           
@@ -82,23 +81,6 @@ export const SingleChoiceChart = ({ title, data, total }: SingleChoiceChartProps
             </div>
           </TabsContent>
           
-          <TabsContent value="treemap" className="space-y-4">
-            <div className="h-80">
-              <ResponsiveContainer width="100%" height="100%">
-                <Treemap
-                  data={data}
-                  dataKey="value"
-                  aspectRatio={4/3}
-                  stroke="hsl(var(--border))"
-                  fill="hsl(var(--chart-1))"
-                >
-                  {data.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                  ))}
-                </Treemap>
-              </ResponsiveContainer>
-            </div>
-          </TabsContent>
           
           <TabsContent value="bar" className="space-y-4">
             <div className="h-80">
