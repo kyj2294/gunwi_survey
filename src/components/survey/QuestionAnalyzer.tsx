@@ -14,9 +14,27 @@ export const analyzeQuestions = async (data: any[]): Promise<QuestionType[]> => 
   const questions: QuestionType[] = [];
   const columns = Object.keys(data[0]);
 
+  // 불필요한 컬럼 필터링 (ID, 타임스탬프, 메타데이터 등)
+  const filteredColumns = columns.filter(column => {
+    const lowerCol = column.toLowerCase();
+    return !lowerCol.includes('id') && 
+           !lowerCol.includes('번호') &&
+           !lowerCol.includes('timestamp') &&
+           !lowerCol.includes('created') &&
+           !lowerCol.includes('updated') &&
+           !lowerCol.includes('date') &&
+           !lowerCol.includes('time') &&
+           !lowerCol.includes('수정') &&
+           !lowerCol.includes('생성') &&
+           !lowerCol.includes('일시') &&
+           !lowerCol.includes('등록') &&
+           !lowerCol.match(/^\d+$/) && // 순번만 있는 컬럼
+           !lowerCol.includes('index') &&
+           !lowerCol.includes('순번');
+  });
+
   // Prepare data for AI analysis
-  const columnsForAI = columns
-    .filter(column => !column.toLowerCase().includes('id') && !column.toLowerCase().includes('번호'))
+  const columnsForAI = filteredColumns
     .map(column => {
       const values = data.map(row => row[column]).filter(val => val !== null && val !== undefined && val !== '');
       if (values.length === 0) return null;
@@ -59,12 +77,7 @@ export const analyzeQuestions = async (data: any[]): Promise<QuestionType[]> => 
     console.warn('AI 분석 실패, 기존 로직 사용:', error);
     
     // AI 분석 실패 시 기존 로직으로 폴백
-    columns.forEach(column => {
-      // Skip ID columns
-      if (column.toLowerCase().includes('id') || column.toLowerCase().includes('번호')) {
-        return;
-      }
-
+    filteredColumns.forEach(column => {
       const values = data.map(row => row[column]).filter(val => val !== null && val !== undefined && val !== '');
       
       if (values.length === 0) return;
