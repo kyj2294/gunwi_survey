@@ -20,6 +20,7 @@ export const analyzeQuestions = async (data: any[]): Promise<QuestionType[]> => 
     return !lowerCol.includes('id') && 
            !lowerCol.includes('번호') &&
            !lowerCol.includes('timestamp') &&
+           !lowerCol.includes('타임스탬프') &&
            !lowerCol.includes('created') &&
            !lowerCol.includes('updated') &&
            !lowerCol.includes('date') &&
