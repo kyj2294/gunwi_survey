@@ -2,19 +2,20 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Brain, FileText, TrendingUp } from "lucide-react";
-
 interface LongTextSummaryProps {
   title: string;
   data: string[];
   total: number;
   averageLength: number;
 }
-
-export const LongTextSummary = ({ title, data, total, averageLength }: LongTextSummaryProps) => {
+export const LongTextSummary = ({
+  title,
+  data,
+  total,
+  averageLength
+}: LongTextSummaryProps) => {
   const sampleResponses = data.slice(0, 3);
-  
-  return (
-    <Card>
+  return <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Brain className="h-5 w-5" />
@@ -25,20 +26,7 @@ export const LongTextSummary = ({ title, data, total, averageLength }: LongTextS
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        <div className="p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/20 dark:to-indigo-950/20 rounded-lg border">
-          <div className="flex items-start gap-3">
-            <Brain className="h-6 w-6 text-primary mt-1" />
-            <div className="space-y-2">
-              <h4 className="font-medium text-primary">AI 요약 분석</h4>
-              <p className="text-sm text-muted-foreground">
-                고급 자연어 처리를 통한 의견 요약 및 감성 분석을 위해서는 별도의 LLM API가 필요합니다.
-              </p>
-              <Button variant="outline" size="sm" className="mt-2">
-                AI 분석 설정하기
-              </Button>
-            </div>
-          </div>
-        </div>
+        
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="text-center p-4 bg-muted/30 rounded-lg">
@@ -65,8 +53,7 @@ export const LongTextSummary = ({ title, data, total, averageLength }: LongTextS
           </div>
           
           <div className="space-y-3">
-            {sampleResponses.map((response, index) => (
-              <div key={index} className="p-4 border rounded-lg bg-card">
+            {sampleResponses.map((response, index) => <div key={index} className="p-4 border rounded-lg bg-card">
                 <div className="flex items-start gap-2 mb-2">
                   <Badge variant="outline" className="text-xs">응답 {index + 1}</Badge>
                   <Badge variant="secondary" className="text-xs">
@@ -76,15 +63,12 @@ export const LongTextSummary = ({ title, data, total, averageLength }: LongTextS
                 <p className="text-sm leading-relaxed">
                   {response.length > 200 ? `${response.substring(0, 200)}...` : response}
                 </p>
-              </div>
-            ))}
+              </div>)}
           </div>
           
-          {total > 3 && (
-            <Button variant="outline" className="w-full">
+          {total > 3 && <Button variant="outline" className="w-full">
               전체 응답 보기 ({total - 3}개 더)
-            </Button>
-          )}
+            </Button>}
         </div>
 
         <div className="p-4 bg-amber-50 dark:bg-amber-950/20 rounded-lg border border-amber-200 dark:border-amber-800">
@@ -102,6 +86,5 @@ export const LongTextSummary = ({ title, data, total, averageLength }: LongTextS
           </div>
         </div>
       </CardContent>
-    </Card>
-  );
+    </Card>;
 };
