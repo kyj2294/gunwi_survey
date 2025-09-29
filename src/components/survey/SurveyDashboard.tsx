@@ -1,6 +1,10 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Users, FileText, BarChart3, MessageSquare, HelpCircle, Target, CheckSquare, Type } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Users, FileText, BarChart3, MessageSquare, HelpCircle, Target, CheckSquare, Type, Brain, ChevronDown, Loader2 } from "lucide-react";
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { QuestionType, getQuestionStats } from "./QuestionAnalyzer";
 import { SingleChoiceChart } from "./charts/SingleChoiceChart";
 import { MultipleChoiceChart } from "./charts/MultipleChoiceChart";
@@ -14,6 +18,9 @@ interface SurveyDashboardProps {
 }
 
 export const SurveyDashboard = ({ questions, totalResponses }: SurveyDashboardProps) => {
+  const [aiAnalysis, setAiAnalysis] = useState<{[key: string]: string}>({});
+  const [loadingAnalysis, setLoadingAnalysis] = useState<{[key: string]: boolean}>({});
+  const [openAnalysis, setOpenAnalysis] = useState<{[key: string]: boolean}>({});
   const questionTypeStats = {
     'single-choice': questions.filter(q => q.type === 'single-choice').length,
     'multiple-choice': questions.filter(q => q.type === 'multiple-choice').length,
@@ -55,6 +62,45 @@ export const SurveyDashboard = ({ questions, totalResponses }: SurveyDashboardPr
         return '장문형';
       default:
         return '미분류';
+    }
+  };
+
+  const handleAiAnalysis = async (question: QuestionType, index: number) => {
+    const key = `${question.column}-${index}`;
+    
+    setLoadingAnalysis(prev => ({ ...prev, [key]: true }));
+    
+    try {
+      const stats = getQuestionStats(question);
+      
+      const { data, error } = await supabase.functions.invoke('analyze-question', {
+        body: {
+          question,
+          questionData: question.data,
+          stats
+        }
+      });
+
+      if (error) {
+        console.error('AI 분석 오류:', error);
+        setAiAnalysis(prev => ({ 
+          ...prev, 
+          [key]: 'AI 분석 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.' 
+        }));
+        return;
+      }
+
+      setAiAnalysis(prev => ({ ...prev, [key]: data.analysis }));
+      setOpenAnalysis(prev => ({ ...prev, [key]: true }));
+      
+    } catch (error) {
+      console.error('AI 분석 오류:', error);
+      setAiAnalysis(prev => ({ 
+        ...prev, 
+        [key]: 'AI 분석 중 오류가 발생했습니다. 네트워크 연결을 확인하고 다시 시도해주세요.' 
+      }));
+    } finally {
+      setLoadingAnalysis(prev => ({ ...prev, [key]: false }));
     }
   };
 
@@ -196,8 +242,58 @@ export const SurveyDashboard = ({ questions, totalResponses }: SurveyDashboardPr
                 </Badge>
               </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-4">
               {renderChart(question)}
+              
+              {/* AI 분석 섹션 */}
+              <div className="border-t pt-4">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    <Brain className="h-4 w-4 text-primary" />
+                    <span className="text-sm font-medium">AI 분석</span>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleAiAnalysis(question, index)}
+                    disabled={loadingAnalysis[`${question.column}-${index}`]}
+                    className="h-8"
+                  >
+                    {loadingAnalysis[`${question.column}-${index}`] ? (
+                      <>
+                        <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                        분석 중...
+                      </>
+                    ) : (
+                      <>
+                        <Brain className="h-3 w-3 mr-1" />
+                        분석하기
+                      </>
+                    )}
+                  </Button>
+                </div>
+                
+                {aiAnalysis[`${question.column}-${index}`] && (
+                  <Collapsible 
+                    open={openAnalysis[`${question.column}-${index}`]} 
+                    onOpenChange={(open) => setOpenAnalysis(prev => ({ ...prev, [`${question.column}-${index}`]: open }))}
+                  >
+                    <CollapsibleTrigger asChild>
+                      <Button variant="ghost" size="sm" className="w-full justify-between h-8 text-xs">
+                        AI 분석 결과 보기
+                        <ChevronDown className="h-3 w-3" />
+                      </Button>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                      <div className="mt-2 p-3 bg-muted rounded-md">
+                        <p className="text-sm text-muted-foreground leading-relaxed">
+                          {aiAnalysis[`${question.column}-${index}`]}
+                        </p>
+                      </div>
+                    </CollapsibleContent>
+                  </Collapsible>
+                )}
+              </div>
             </CardContent>
           </Card>
         ))}
