@@ -33,6 +33,9 @@ export const analyzeQuestions = async (data: any[]): Promise<QuestionType[]> => 
            !lowerCol.includes('순번');
   });
 
+  console.log('전체 컬럼:', columns);
+  console.log('필터링된 컬럼:', filteredColumns);
+  
   // Prepare data for AI analysis
   const columnsForAI = filteredColumns
     .map(column => {
@@ -71,6 +74,7 @@ export const analyzeQuestions = async (data: any[]): Promise<QuestionType[]> => 
     });
 
     console.log('AI 분석 완료:', questions.length, '개 문항');
+    console.log('필터링된 컬럼들:', questions.map(q => q.column));
     return questions;
     
   } catch (error) {
