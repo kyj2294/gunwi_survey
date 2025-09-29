@@ -2,17 +2,20 @@ import { useState } from "react";
 import { FileUpload } from "@/components/survey/FileUpload";
 import { SurveyDashboard } from "@/components/survey/SurveyDashboard";
 import { analyzeQuestions, QuestionType } from "@/components/survey/QuestionAnalyzer";
-import { BarChart3, Brain, FileText, TrendingUp } from "lucide-react";
+import { BarChart3, Brain, FileText, TrendingUp, Loader2 } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 const Index = () => {
   const [surveyData, setSurveyData] = useState<any[]>([]);
   const [fileName, setFileName] = useState<string>("");
   const [questions, setQuestions] = useState<QuestionType[]>([]);
+  const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
 
   const handleFileUpload = async (data: any[], uploadedFileName: string) => {
     setSurveyData(data);
     setFileName(uploadedFileName);
     setQuestions([]); // 분석 시작 전 초기화
+    setIsAnalyzing(true); // 분석 시작
     
     try {
       const analyzedQuestions = await analyzeQuestions(data);
@@ -21,6 +24,8 @@ const Index = () => {
       console.error('문항 분석 중 오류:', error);
       // 오류 발생 시에도 빈 배열로 설정하여 UI가 정상 작동하도록 함
       setQuestions([]);
+    } finally {
+      setIsAnalyzing(false); // 분석 완료
     }
   };
 
@@ -85,6 +90,51 @@ const Index = () => {
                 </p>
               </div>
             </div>
+          </div>
+        ) : isAnalyzing ? (
+          <div className="max-w-2xl mx-auto">
+            <Card className="border-2 border-primary/20 bg-gradient-to-br from-primary/5 to-chart-3/5">
+              <CardHeader className="text-center">
+                <div className="mx-auto mb-4 p-3 bg-primary/10 rounded-full w-fit">
+                  <Brain className="h-8 w-8 text-primary" />
+                </div>
+                <CardTitle className="text-2xl">AI가 설문 데이터를 분석 중입니다</CardTitle>
+                <CardDescription className="text-lg">
+                  {fileName}의 문항을 자동으로 분류하고 있습니다
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="flex items-center justify-center gap-3">
+                  <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                  <span className="text-muted-foreground">분석 진행 중...</span>
+                </div>
+                
+                <div className="space-y-3 text-sm text-muted-foreground">
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 bg-primary rounded-full animate-pulse"></div>
+                    <span>컬럼명과 데이터 패턴 분석</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 bg-chart-2 rounded-full animate-pulse"></div>
+                    <span>문항 유형 자동 분류 (단일선택, 다중선택, 척도, 주관식)</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 bg-chart-3 rounded-full animate-pulse"></div>
+                    <span>OpenAI API를 통한 고급 분석</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 bg-chart-4 rounded-full animate-pulse"></div>
+                    <span>시각화를 위한 통계 계산</span>
+                  </div>
+                </div>
+
+                <div className="bg-muted/50 rounded-lg p-4 text-center">
+                  <p className="text-sm text-muted-foreground">
+                    총 <span className="font-semibold text-foreground">{surveyData.length}개</span>의 응답 데이터를 처리하고 있습니다
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
           </div>
         ) : (
           <div className="space-y-6">
