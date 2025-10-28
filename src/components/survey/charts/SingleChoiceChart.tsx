@@ -1,6 +1,10 @@
+import { useRef } from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend, BarChart, Bar, XAxis, YAxis, CartesianGrid, Treemap } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { Download, Copy } from "lucide-react";
+import { downloadChartAsImage, copyChartToClipboard } from "@/lib/chartExport";
 
 interface SingleChoiceChartProps {
   title: string;
@@ -22,6 +26,16 @@ const COLORS = [
 ];
 
 export const SingleChoiceChart = ({ title, data, total }: SingleChoiceChartProps) => {
+  const chartRef = useRef<HTMLDivElement>(null);
+
+  const handleDownload = async () => {
+    await downloadChartAsImage(chartRef, `${title}-차트.png`);
+  };
+
+  const handleCopy = async () => {
+    await copyChartToClipboard(chartRef);
+  };
+
   const CustomTooltip = ({ active, payload }: any) => {
     if (active && payload && payload.length) {
       const data = payload[0];
@@ -40,10 +54,24 @@ export const SingleChoiceChart = ({ title, data, total }: SingleChoiceChartProps
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>총 응답자: {total}명</CardDescription>
+        <div className="flex items-center justify-between">
+          <div>
+            <CardTitle>{title}</CardTitle>
+            <CardDescription>총 응답자: {total}명</CardDescription>
+          </div>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={handleDownload}>
+              <Download className="h-4 w-4 mr-2" />
+              다운로드
+            </Button>
+            <Button variant="outline" size="sm" onClick={handleCopy}>
+              <Copy className="h-4 w-4 mr-2" />
+              복사
+            </Button>
+          </div>
+        </div>
       </CardHeader>
-      <CardContent>
+      <CardContent ref={chartRef}>
         <Tabs defaultValue="donut" className="w-full">
           <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="donut">도넛</TabsTrigger>

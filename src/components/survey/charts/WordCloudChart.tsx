@@ -1,4 +1,8 @@
+import { useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Download, Copy } from "lucide-react";
+import { downloadChartAsImage, copyChartToClipboard } from "@/lib/chartExport";
 
 interface WordCloudChartProps {
   title: string;
@@ -11,7 +15,16 @@ interface WordCloudChartProps {
 }
 
 export const WordCloudChart = ({ title, data, total, totalWords }: WordCloudChartProps) => {
+  const chartRef = useRef<HTMLDivElement>(null);
   const maxValue = Math.max(...data.map(d => d.value));
+
+  const handleDownload = async () => {
+    await downloadChartAsImage(chartRef, `${title}-워드클라우드.png`);
+  };
+
+  const handleCopy = async () => {
+    await copyChartToClipboard(chartRef);
+  };
   
   const getWordSize = (value: number) => {
     const minSize = 16;
@@ -58,12 +71,26 @@ export const WordCloudChart = ({ title, data, total, totalWords }: WordCloudChar
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>
-          총 응답: {total}개 | 고유 키워드: {totalWords}개
-        </CardDescription>
+        <div className="flex items-center justify-between">
+          <div>
+            <CardTitle>{title}</CardTitle>
+            <CardDescription>
+              총 응답: {total}개 | 고유 키워드: {totalWords}개
+            </CardDescription>
+          </div>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={handleDownload}>
+              <Download className="h-4 w-4 mr-2" />
+              다운로드
+            </Button>
+            <Button variant="outline" size="sm" onClick={handleCopy}>
+              <Copy className="h-4 w-4 mr-2" />
+              복사
+            </Button>
+          </div>
+        </div>
       </CardHeader>
-      <CardContent>
+      <CardContent ref={chartRef}>
         <div className="min-h-96 p-8 bg-gradient-to-br from-muted/20 via-muted/10 to-background rounded-lg flex flex-wrap items-center justify-center gap-2 relative overflow-hidden">
           {/* 배경 장식 */}
           <div className="absolute inset-0 opacity-5">
