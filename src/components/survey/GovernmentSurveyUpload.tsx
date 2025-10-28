@@ -102,14 +102,28 @@ export const GovernmentSurveyUpload = ({ onUploadComplete }: GovernmentSurveyUpl
                 i++;
               }
 
-              // 문항 유형 결정 - 군청 설문은 모두 집계 데이터이므로 척도가 아닌 선택형으로 처리
+              // 문항 유형 결정
               let questionType: QuestionType['type'] = 'single-choice';
               
+              // 서술형/주관식 문항 감지 (우선순위 높음)
+              const openEndedKeywords = ['추가로', '기타', '의견', '제안', '바라는', '말씀', '생각', '자유롭게', '서술'];
+              const isOpenEnded = openEndedKeywords.some(keyword => questionText.includes(keyword));
+              
+              // 선택지가 없거나 매우 적으면 주관식으로 판단
+              const hasVeryFewOptions = options.length === 0 || (options.length === 1 && options[0].label === '');
+              
+              if (isOpenEnded || hasVeryFewOptions) {
+                // 평균 응답 길이로 long-text vs short-text 구분
+                const avgResponseLength = options.length > 0 
+                  ? options.reduce((sum, opt) => sum + opt.label.length, 0) / options.length
+                  : 0;
+                
+                questionType = avgResponseLength > 50 || isOpenEnded ? 'long-text' : 'short-text';
+              }
               // 중복 선택 가능 문항 감지
-              if (questionText.includes('중복') || questionText.includes('복수')) {
+              else if (questionText.includes('중복') || questionText.includes('복수')) {
                 questionType = 'multiple-choice';
               }
-              // 군청 설문의 "만족도" 문항도 텍스트 선택지이므로 single-choice로 처리
 
               // 통계 데이터 생성
               const totalCount = options.reduce((sum, opt) => sum + opt.count, 0);
@@ -121,11 +135,22 @@ export const GovernmentSurveyUpload = ({ onUploadComplete }: GovernmentSurveyUpl
 
               // 통계 데이터를 data 배열로 변환 (기존 QuestionType 형식에 맞춤)
               const dataArray: string[] = [];
-              options.forEach(opt => {
-                for (let i = 0; i < opt.count; i++) {
-                  dataArray.push(opt.label);
-                }
-              });
+              
+              if (questionType === 'long-text' || questionType === 'short-text') {
+                // 주관식: 각 선택지가 개별 응답 텍스트
+                options.forEach(opt => {
+                  if (opt.label && opt.label.trim() !== '') {
+                    dataArray.push(opt.label);
+                  }
+                });
+              } else {
+                // 객관식: 응답 횟수만큼 선택지 반복
+                options.forEach(opt => {
+                  for (let i = 0; i < opt.count; i++) {
+                    dataArray.push(opt.label);
+                  }
+                });
+              }
 
               questions.push({
                 column: `Q${questionNumber}`,
