@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Users, FileText, BarChart3, MessageSquare, HelpCircle, Target, CheckSquare, Type, Brain, ChevronDown, Loader2 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { QuestionType, getQuestionStats } from "./QuestionAnalyzer";
 import { SingleChoiceChart } from "./charts/SingleChoiceChart";
@@ -23,6 +23,7 @@ export const SurveyDashboard = ({ questions, totalResponses, fileName }: SurveyD
   const [aiAnalysis, setAiAnalysis] = useState<{[key: string]: string}>({});
   const [loadingAnalysis, setLoadingAnalysis] = useState<{[key: string]: boolean}>({});
   const [openAnalysis, setOpenAnalysis] = useState<{[key: string]: boolean}>({});
+  
   const questionTypeStats = {
     'single-choice': questions.filter(q => q.type === 'single-choice').length,
     'multiple-choice': questions.filter(q => q.type === 'multiple-choice').length,
@@ -71,6 +72,7 @@ export const SurveyDashboard = ({ questions, totalResponses, fileName }: SurveyD
     const key = `${question.column}-${index}`;
     
     setLoadingAnalysis(prev => ({ ...prev, [key]: true }));
+    setOpenAnalysis(prev => ({ ...prev, [key]: true })); // 자동으로 펼치기
     
     try {
       const stats = getQuestionStats(question);
@@ -93,7 +95,6 @@ export const SurveyDashboard = ({ questions, totalResponses, fileName }: SurveyD
       }
 
       setAiAnalysis(prev => ({ ...prev, [key]: data.analysis }));
-      setOpenAnalysis(prev => ({ ...prev, [key]: true }));
       
     } catch (error) {
       console.error('AI 분석 오류:', error);
@@ -105,6 +106,18 @@ export const SurveyDashboard = ({ questions, totalResponses, fileName }: SurveyD
       setLoadingAnalysis(prev => ({ ...prev, [key]: false }));
     }
   };
+  
+  // 텍스트 문항(long-text, short-text)은 자동으로 AI 분석 시작
+  useEffect(() => {
+    questions.forEach((question, index) => {
+      if ((question.type === 'long-text' || question.type === 'short-text') && question.data.length > 0) {
+        const key = `${question.column}-${index}`;
+        if (!aiAnalysis[key] && !loadingAnalysis[key]) {
+          handleAiAnalysis(question, index);
+        }
+      }
+    });
+  }, [questions]); // questions가 변경될 때만 실행
 
   const renderChart = (question: QuestionType) => {
     const stats = getQuestionStats(question) as any;
@@ -259,26 +272,36 @@ export const SurveyDashboard = ({ questions, totalResponses, fileName }: SurveyD
                     <Brain className="h-4 w-4 text-primary" />
                     <span className="text-sm font-medium">AI 분석</span>
                   </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleAiAnalysis(question, index)}
-                    disabled={loadingAnalysis[`${question.column}-${index}`]}
-                    className="h-8"
-                  >
-                    {loadingAnalysis[`${question.column}-${index}`] ? (
-                      <>
-                        <Loader2 className="h-3 w-3 mr-1 animate-spin" />
-                        분석 중...
-                      </>
-                    ) : (
-                      <>
-                        <Brain className="h-3 w-3 mr-1" />
-                        분석하기
-                      </>
-                    )}
-                  </Button>
+                  {/* 텍스트 문항이 아닌 경우에만 버튼 표시 */}
+                  {question.type !== 'long-text' && question.type !== 'short-text' && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleAiAnalysis(question, index)}
+                      disabled={loadingAnalysis[`${question.column}-${index}`]}
+                      className="h-8"
+                    >
+                      {loadingAnalysis[`${question.column}-${index}`] ? (
+                        <>
+                          <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                          분석 중...
+                        </>
+                      ) : (
+                        <>
+                          <Brain className="h-3 w-3 mr-1" />
+                          분석하기
+                        </>
+                      )}
+                    </Button>
+                  )}
                 </div>
+                
+                {loadingAnalysis[`${question.column}-${index}`] && (
+                  <div className="flex items-center gap-2 p-3 bg-muted rounded-md">
+                    <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                    <span className="text-sm text-muted-foreground">AI가 응답을 분석하고 있습니다...</span>
+                  </div>
+                )}
                 
                 {aiAnalysis[`${question.column}-${index}`] && (
                   <Collapsible 
@@ -287,13 +310,13 @@ export const SurveyDashboard = ({ questions, totalResponses, fileName }: SurveyD
                   >
                     <CollapsibleTrigger asChild>
                       <Button variant="ghost" size="sm" className="w-full justify-between h-8 text-xs">
-                        AI 분석 결과 보기
-                        <ChevronDown className="h-3 w-3" />
+                        AI 분석 결과 {openAnalysis[`${question.column}-${index}`] ? '숨기기' : '보기'}
+                        <ChevronDown className={`h-3 w-3 transition-transform ${openAnalysis[`${question.column}-${index}`] ? 'rotate-180' : ''}`} />
                       </Button>
                     </CollapsibleTrigger>
                     <CollapsibleContent>
                       <div className="mt-2 p-3 bg-muted rounded-md">
-                        <p className="text-sm text-muted-foreground leading-relaxed">
+                        <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">
                           {aiAnalysis[`${question.column}-${index}`]}
                         </p>
                       </div>
