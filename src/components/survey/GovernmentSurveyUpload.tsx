@@ -93,11 +93,14 @@ export const GovernmentSurveyUpload = ({ onUploadComplete }: GovernmentSurveyUpl
                   break;
                 }
 
-                const optionCount = parseInt(optionCountStr) || 0;
-                options.push({
-                  label: optionLabel,
-                  count: optionCount
-                });
+                // 유효한 선택지만 추가 (빈 문자열, "없음", 공백 제외)
+                if (optionLabel && optionLabel !== '' && optionLabel !== '없음') {
+                  const optionCount = parseInt(optionCountStr) || 0;
+                  options.push({
+                    label: optionLabel,
+                    count: optionCount
+                  });
+                }
 
                 i++;
               }
