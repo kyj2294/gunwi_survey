@@ -396,13 +396,43 @@ const getScaleStats = (data: any[]) => {
 };
 
 const getShortTextStats = (data: any[]) => {
+  // 무의미한 응답 필터링 패턴
+  const meaninglessPatterns = [
+    '없음', '없다', '없어요', '없습니다',
+    '해당없음', '해당 없음', '해당없다', 
+    '모름', '모르겠음', '모르겠습니다',
+    'x', 'X', '-', '.',
+    'no', 'none', 'n/a', 'na',
+    '특별히', '특히', '딱히',
+    '아니오', '아니요', '아님'
+  ];
+  
+  // 무의미한 응답 제외
+  const filteredData = data.filter(val => {
+    const strVal = String(val).trim().toLowerCase();
+    // 빈 값이나 짧은 값 제외
+    if (!strVal || strVal.length <= 1) return false;
+    // 무의미한 패턴 제외
+    return !meaninglessPatterns.some(pattern => 
+      strVal === pattern.toLowerCase() || 
+      strVal.startsWith(pattern.toLowerCase())
+    );
+  });
+
   const wordCounts: Record<string, number> = {};
   
-  data.forEach(val => {
+  filteredData.forEach(val => {
     const words = String(val).toLowerCase()
       .replace(/[^\w\s가-힣]/g, '')
       .split(/\s+/)
-      .filter(word => word.length > 1);
+      .filter(word => {
+        // 길이 체크
+        if (word.length < 2) return false;
+        // 무의미한 단어 제외
+        return !meaninglessPatterns.some(pattern => 
+          word === pattern.toLowerCase()
+        );
+      });
     
     words.forEach(word => {
       wordCounts[word] = (wordCounts[word] || 0) + 1;
@@ -414,7 +444,7 @@ const getShortTextStats = (data: any[]) => {
     .slice(0, 50);
 
   return {
-    total: data.length,
+    total: filteredData.length, // 필터링된 데이터 기준
     totalWords: Object.keys(wordCounts).length,
     topWords: sortedWords.map(([word, count]) => ({
       text: word,

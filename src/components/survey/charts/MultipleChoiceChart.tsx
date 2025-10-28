@@ -1,10 +1,6 @@
-import { useRef } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, Legend } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Button } from "@/components/ui/button";
-import { Download, Copy } from "lucide-react";
-import { downloadChartAsImage, copyChartToClipboard } from "@/lib/chartExport";
 
 interface MultipleChoiceChartProps {
   title: string;
@@ -26,16 +22,6 @@ const COLORS = [
 ];
 
 export const MultipleChoiceChart = ({ title, data, total }: MultipleChoiceChartProps) => {
-  const chartRef = useRef<HTMLDivElement>(null);
-
-  const handleDownload = async () => {
-    await downloadChartAsImage(chartRef, `${title}-차트.png`);
-  };
-
-  const handleCopy = async () => {
-    await copyChartToClipboard(chartRef);
-  };
-
   const CustomTooltip = ({ active, payload }: any) => {
     if (active && payload && payload.length) {
       const data = payload[0];
@@ -54,24 +40,10 @@ export const MultipleChoiceChart = ({ title, data, total }: MultipleChoiceChartP
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between">
-          <div>
-            <CardTitle>{title}</CardTitle>
-            <CardDescription>총 응답자: {total}명 (중복 선택 가능)</CardDescription>
-          </div>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={handleDownload}>
-              <Download className="h-4 w-4 mr-2" />
-              다운로드
-            </Button>
-            <Button variant="outline" size="sm" onClick={handleCopy}>
-              <Copy className="h-4 w-4 mr-2" />
-              복사
-            </Button>
-          </div>
-        </div>
+        <CardTitle>{title}</CardTitle>
+        <CardDescription>총 응답자: {total}명 (중복 선택 가능)</CardDescription>
       </CardHeader>
-      <CardContent ref={chartRef}>
+      <CardContent>
         <Tabs defaultValue="bar" className="w-full">
           <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="bar">세로</TabsTrigger>

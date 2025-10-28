@@ -1,9 +1,7 @@
-import { useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Brain, FileText, TrendingUp, Download, Copy } from "lucide-react";
-import { downloadChartAsImage, copyChartToClipboard } from "@/lib/chartExport";
+import { Brain, FileText, TrendingUp } from "lucide-react";
 interface LongTextSummaryProps {
   title: string;
   data: string[];
@@ -16,42 +14,18 @@ export const LongTextSummary = ({
   total,
   averageLength
 }: LongTextSummaryProps) => {
-  const chartRef = useRef<HTMLDivElement>(null);
   const sampleResponses = data.slice(0, 3);
-
-  const handleDownload = async () => {
-    await downloadChartAsImage(chartRef, `${title}-텍스트요약.png`);
-  };
-
-  const handleCopy = async () => {
-    await copyChartToClipboard(chartRef);
-  };
-
   return <Card>
       <CardHeader>
-        <div className="flex items-center justify-between">
-          <div>
-            <CardTitle className="flex items-center gap-2">
-              <Brain className="h-5 w-5" />
-              {title}
-            </CardTitle>
-            <CardDescription>
-              총 응답: {total}개 | 평균 길이: {averageLength}자
-            </CardDescription>
-          </div>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={handleDownload}>
-              <Download className="h-4 w-4 mr-2" />
-              다운로드
-            </Button>
-            <Button variant="outline" size="sm" onClick={handleCopy}>
-              <Copy className="h-4 w-4 mr-2" />
-              복사
-            </Button>
-          </div>
-        </div>
+        <CardTitle className="flex items-center gap-2">
+          <Brain className="h-5 w-5" />
+          {title}
+        </CardTitle>
+        <CardDescription>
+          총 응답: {total}개 | 평균 길이: {averageLength}자
+        </CardDescription>
       </CardHeader>
-      <CardContent ref={chartRef} className="space-y-6">
+      <CardContent className="space-y-6">
         
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

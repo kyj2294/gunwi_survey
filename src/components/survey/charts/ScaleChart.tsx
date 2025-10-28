@@ -1,9 +1,5 @@
-import { useRef } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Download, Copy } from "lucide-react";
-import { downloadChartAsImage, copyChartToClipboard } from "@/lib/chartExport";
 
 interface ScaleChartProps {
   title: string;
@@ -17,16 +13,6 @@ interface ScaleChartProps {
 }
 
 export const ScaleChart = ({ title, data, total, average }: ScaleChartProps) => {
-  const chartRef = useRef<HTMLDivElement>(null);
-
-  const handleDownload = async () => {
-    await downloadChartAsImage(chartRef, `${title}-차트.png`);
-  };
-
-  const handleCopy = async () => {
-    await copyChartToClipboard(chartRef);
-  };
-
   const CustomTooltip = ({ active, payload }: any) => {
     if (active && payload && payload.length) {
       const data = payload[0];
@@ -45,26 +31,12 @@ export const ScaleChart = ({ title, data, total, average }: ScaleChartProps) => 
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between">
-          <div>
-            <CardTitle>{title}</CardTitle>
-            <CardDescription>
-              총 응답자: {total}명 | 평균 점수: {average}점
-            </CardDescription>
-          </div>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={handleDownload}>
-              <Download className="h-4 w-4 mr-2" />
-              다운로드
-            </Button>
-            <Button variant="outline" size="sm" onClick={handleCopy}>
-              <Copy className="h-4 w-4 mr-2" />
-              복사
-            </Button>
-          </div>
-        </div>
+        <CardTitle>{title}</CardTitle>
+        <CardDescription>
+          총 응답자: {total}명 | 평균 점수: {average}점
+        </CardDescription>
       </CardHeader>
-      <CardContent ref={chartRef}>
+      <CardContent>
         <div className="h-80 mb-6">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
