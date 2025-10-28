@@ -1,4 +1,4 @@
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend, BarChart, Bar, XAxis, YAxis, CartesianGrid, Treemap } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -45,9 +45,11 @@ export const SingleChoiceChart = ({ title, data, total }: SingleChoiceChartProps
       </CardHeader>
       <CardContent>
         <Tabs defaultValue="donut" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="donut">도넛 차트</TabsTrigger>
-            <TabsTrigger value="bar">세로 차트</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="donut">도넛</TabsTrigger>
+            <TabsTrigger value="pie">파이</TabsTrigger>
+            <TabsTrigger value="bar">세로</TabsTrigger>
+            <TabsTrigger value="horizontal">가로</TabsTrigger>
           </TabsList>
           
           <TabsContent value="donut" className="space-y-4">
@@ -80,7 +82,31 @@ export const SingleChoiceChart = ({ title, data, total }: SingleChoiceChartProps
               </ResponsiveContainer>
             </div>
           </TabsContent>
-          
+
+          <TabsContent value="pie" className="space-y-4">
+            <div className="h-80">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={data}
+                    cx="50%"
+                    cy="50%"
+                    labelLine={false}
+                    label={({ name, percentage }) => `${name} (${percentage}%)`}
+                    outerRadius={120}
+                    fill="#8884d8"
+                    dataKey="value"
+                  >
+                    {data.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip content={<CustomTooltip />} />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          </TabsContent>
           
           <TabsContent value="bar" className="space-y-4">
             <div className="h-80">
@@ -101,6 +127,29 @@ export const SingleChoiceChart = ({ title, data, total }: SingleChoiceChartProps
                   <YAxis />
                   <Tooltip content={<CustomTooltip />} />
                   <Bar dataKey="value" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="horizontal" className="space-y-4">
+            <div className="h-80">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={data}
+                  layout="horizontal"
+                  margin={{ top: 20, right: 30, left: 100, bottom: 20 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis type="number" />
+                  <YAxis 
+                    dataKey="name" 
+                    type="category"
+                    width={90}
+                    fontSize={12}
+                  />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Bar dataKey="value" fill="hsl(var(--chart-1))" radius={[0, 4, 4, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
