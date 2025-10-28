@@ -6,22 +6,19 @@ import { analyzeQuestions, QuestionType } from "@/components/survey/QuestionAnal
 import { BarChart3, Brain, FileText, TrendingUp, Loader2, Building2, FileSpreadsheet } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-
 type UploadType = "government" | "google" | null;
-
 const Index = () => {
   const [surveyData, setSurveyData] = useState<any[]>([]);
   const [fileName, setFileName] = useState<string>("");
   const [questions, setQuestions] = useState<QuestionType[]>([]);
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
   const [uploadType, setUploadType] = useState<UploadType>(null);
-
   const handleFileUpload = async (data: any[], uploadedFileName: string) => {
     setSurveyData(data);
     setFileName(uploadedFileName);
     setQuestions([]); // 분석 시작 전 초기화
     setIsAnalyzing(true); // 분석 시작
-    
+
     try {
       const analyzedQuestions = await analyzeQuestions(data);
       setQuestions(analyzedQuestions);
@@ -33,14 +30,12 @@ const Index = () => {
       setIsAnalyzing(false); // 분석 완료
     }
   };
-
   const handleGovernmentUpload = (analyzedQuestions: QuestionType[], uploadedFileName: string, totalResponses: number) => {
     setQuestions(analyzedQuestions);
     setFileName(uploadedFileName);
     setSurveyData(Array(totalResponses).fill({})); // 총 응답자 수만 저장
     setIsAnalyzing(false);
   };
-
   const resetUpload = () => {
     setSurveyData([]);
     setFileName("");
@@ -48,9 +43,7 @@ const Index = () => {
     setIsAnalyzing(false);
     setUploadType(null);
   };
-
-  return (
-    <div className="min-h-screen bg-dashboard-bg">
+  return <div className="min-h-screen bg-dashboard-bg">
       {/* Header */}
       <header className="bg-dashboard-card border-b shadow-sm">
         <div className="container mx-auto px-4 py-6">
@@ -60,43 +53,35 @@ const Index = () => {
                 <BarChart3 className="h-6 w-6 text-primary" />
               </div>
               <div>
-                <h1 className="text-3xl font-bold text-foreground">설문 분석 솔루션</h1>
+                <h1 className="text-3xl font-bold text-foreground">군위군 설문조사 자동분석 서비스</h1>
                 <p className="text-muted-foreground">AI 기반 설문 결과 자동 분석 및 시각화</p>
               </div>
             </div>
-            {surveyData.length > 0 && (
-              <Button variant="outline" onClick={resetUpload}>
+            {surveyData.length > 0 && <Button variant="outline" onClick={resetUpload}>
                 새 설문 업로드
-              </Button>
-            )}
+              </Button>}
           </div>
         </div>
       </header>
 
       {/* Main Content */}
       <main className="container mx-auto px-4 py-8">
-        {surveyData.length === 0 ? (
-          <div className="max-w-4xl mx-auto space-y-8">
-            {uploadType === null ? (
-              <>
+        {surveyData.length === 0 ? <div className="max-w-4xl mx-auto space-y-8">
+            {uploadType === null ? <>
                 <div className="text-center space-y-4">
-                  <h2 className="text-2xl font-semibold">설문 데이터 유형을 선택하세요</h2>
-                  <p className="text-muted-foreground">
-                    업로드할 설문 데이터의 유형에 따라 적합한 분석 방법을 제공합니다
-                  </p>
+                  <h2 className="text-2xl font-semibold">1. 설문 데이터 유형 선택</h2>
+                  <p className="text-muted-foreground">본 서비스는 군위군청 홈페이지 설문조사 데이터세트 및 구글,오피스 설문결과데이터세트 분석이 가능합니다.
+아래에서 선택해주세요</p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* 군청 홈페이지 설문조사 */}
-                  <Card 
-                    className="cursor-pointer transition-all hover:shadow-lg hover:border-primary/50 group"
-                    onClick={() => setUploadType("government")}
-                  >
+                  <Card className="cursor-pointer transition-all hover:shadow-lg hover:border-primary/50 group" onClick={() => setUploadType("government")}>
                     <CardHeader>
                       <div className="mx-auto mb-4 p-4 bg-chart-1/10 rounded-full w-fit group-hover:bg-chart-1/20 transition-colors">
                         <Building2 className="h-12 w-12 text-chart-1" />
                       </div>
-                      <CardTitle className="text-center text-xl">군청 홈페이지 설문조사</CardTitle>
+                      <CardTitle className="text-center text-xl">1). 홈페이지 설문조사 데이터세트</CardTitle>
                       <CardDescription className="text-center">
                         집계된 응답 데이터 (문항별 선택지와 응답자 수)
                       </CardDescription>
@@ -118,15 +103,12 @@ const Index = () => {
                   </Card>
 
                   {/* 구글 설문폼 */}
-                  <Card 
-                    className="cursor-pointer transition-all hover:shadow-lg hover:border-primary/50 group"
-                    onClick={() => setUploadType("google")}
-                  >
+                  <Card className="cursor-pointer transition-all hover:shadow-lg hover:border-primary/50 group" onClick={() => setUploadType("google")}>
                     <CardHeader>
                       <div className="mx-auto mb-4 p-4 bg-chart-2/10 rounded-full w-fit group-hover:bg-chart-2/20 transition-colors">
                         <FileSpreadsheet className="h-12 w-12 text-chart-2" />
                       </div>
-                      <CardTitle className="text-center text-xl">일반 구글 설문폼</CardTitle>
+                      <CardTitle className="text-center text-xl">2) 일반 구글 설문조사 데이터세트</CardTitle>
                       <CardDescription className="text-center">
                         개별 응답 데이터 (응답자별 원시 데이터)
                       </CardDescription>
@@ -179,25 +161,18 @@ const Index = () => {
                     </p>
                   </div>
                 </div>
-              </>
-            ) : uploadType === "government" ? (
-              <div className="space-y-4">
+              </> : uploadType === "government" ? <div className="space-y-4">
                 <Button variant="outline" onClick={() => setUploadType(null)}>
                   ← 뒤로 가기
                 </Button>
                 <GovernmentSurveyUpload onUploadComplete={handleGovernmentUpload} />
-              </div>
-            ) : (
-              <div className="space-y-4">
+              </div> : <div className="space-y-4">
                 <Button variant="outline" onClick={() => setUploadType(null)}>
                   ← 뒤로 가기
                 </Button>
                 <FileUpload onFileUpload={handleFileUpload} />
-              </div>
-            )}
-          </div>
-        ) : isAnalyzing ? (
-          <div className="max-w-2xl mx-auto">
+              </div>}
+          </div> : isAnalyzing ? <div className="max-w-2xl mx-auto">
             <Card className="border-2 border-primary/20 bg-gradient-to-br from-primary/5 to-chart-3/5">
               <CardHeader className="text-center">
                 <div className="mx-auto mb-4 p-3 bg-primary/10 rounded-full w-fit">
@@ -240,9 +215,7 @@ const Index = () => {
                 </div>
               </CardContent>
             </Card>
-          </div>
-        ) : (
-          <div className="space-y-6">
+          </div> : <div className="space-y-6">
             <div className="bg-dashboard-card p-6 rounded-lg border">
               <h2 className="text-xl font-semibold mb-2">분석 결과: {fileName}</h2>
               <p className="text-muted-foreground">
@@ -251,11 +224,8 @@ const Index = () => {
             </div>
             
             <SurveyDashboard questions={questions} totalResponses={surveyData.length} fileName={fileName} />
-          </div>
-        )}
+          </div>}
       </main>
-    </div>
-  );
+    </div>;
 };
-
 export default Index;
