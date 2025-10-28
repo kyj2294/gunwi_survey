@@ -81,20 +81,20 @@ export const MultipleChoiceChart = ({ title, data, total }: MultipleChoiceChartP
           </TabsContent>
 
           <TabsContent value="horizontal" className="space-y-4">
-            <div className="h-80">
+            <div className="h-96">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={data}
-                  layout="horizontal"
-                  margin={{ top: 20, right: 30, left: 100, bottom: 20 }}
+                  layout="vertical"
+                  margin={{ top: 20, right: 40, left: 20, bottom: 20 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis type="number" />
                   <YAxis 
                     dataKey="name" 
                     type="category"
-                    width={90}
-                    fontSize={12}
+                    width={150}
+                    fontSize={11}
                   />
                   <Tooltip content={<CustomTooltip />} />
                   <Bar 
