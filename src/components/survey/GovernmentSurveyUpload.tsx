@@ -102,26 +102,14 @@ export const GovernmentSurveyUpload = ({ onUploadComplete }: GovernmentSurveyUpl
                 i++;
               }
 
-              // 문항 유형 결정
+              // 문항 유형 결정 - 군청 설문은 모두 집계 데이터이므로 척도가 아닌 선택형으로 처리
               let questionType: QuestionType['type'] = 'single-choice';
               
               // 중복 선택 가능 문항 감지
               if (questionText.includes('중복') || questionText.includes('복수')) {
                 questionType = 'multiple-choice';
-              } else if (options.length > 0) {
-                // 척도형 감지 (5점 척도, 리커트 척도 등)
-                const scaleKeywords = ['만족', '동의', '중요', '필요'];
-                const hasScaleKeyword = scaleKeywords.some(keyword => questionText.includes(keyword));
-                const isOrderedScale = options.every((opt, idx) => {
-                  if (idx === 0) return true;
-                  // 순서가 있는지 확인 (매우 ~, ~, 보통, 잘 ~, 전혀 ~ 등)
-                  return opt.label.length > 0;
-                });
-                
-                if (hasScaleKeyword && isOrderedScale && options.length >= 3 && options.length <= 7) {
-                  questionType = 'scale';
-                }
               }
+              // 군청 설문의 "만족도" 문항도 텍스트 선택지이므로 single-choice로 처리
 
               // 통계 데이터 생성
               const totalCount = options.reduce((sum, opt) => sum + opt.count, 0);
