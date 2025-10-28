@@ -11,13 +11,15 @@ import { MultipleChoiceChart } from "./charts/MultipleChoiceChart";
 import { ScaleChart } from "./charts/ScaleChart";
 import { WordCloudChart } from "./charts/WordCloudChart";
 import { LongTextSummary } from "./charts/LongTextSummary";
+import { ReportExporter } from "./ReportExporter";
 
 interface SurveyDashboardProps {
   questions: QuestionType[];
   totalResponses: number;
+  fileName: string;
 }
 
-export const SurveyDashboard = ({ questions, totalResponses }: SurveyDashboardProps) => {
+export const SurveyDashboard = ({ questions, totalResponses, fileName }: SurveyDashboardProps) => {
   const [aiAnalysis, setAiAnalysis] = useState<{[key: string]: string}>({});
   const [loadingAnalysis, setLoadingAnalysis] = useState<{[key: string]: boolean}>({});
   const [openAnalysis, setOpenAnalysis] = useState<{[key: string]: boolean}>({});
@@ -158,6 +160,11 @@ export const SurveyDashboard = ({ questions, totalResponses }: SurveyDashboardPr
 
   return (
     <div className="space-y-8">
+      {/* Report Export Button */}
+      <div className="flex justify-end">
+        <ReportExporter questions={questions} totalResponses={totalResponses} fileName={fileName} />
+      </div>
+
       {/* Overview Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="bg-dashboard-card">
