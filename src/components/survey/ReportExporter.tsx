@@ -28,19 +28,27 @@ export const ReportExporter = ({ questions, totalResponses, fileName }: ReportEx
     const chartImages: string[] = [];
     
     for (let i = 0; i < questions.length; i++) {
-      const chartElement = document.querySelector(`[data-chart-container="chart-${i}"]`) as HTMLElement;
+      const chartContainer = document.querySelector(`[data-chart-container="chart-${i}"]`) as HTMLElement;
       
-      if (chartElement) {
-        try {
-          const canvas = await html2canvas(chartElement, {
-            scale: 2,
-            backgroundColor: '#ffffff',
-            logging: false,
-            useCORS: true,
-          });
-          chartImages.push(canvas.toDataURL('image/png'));
-        } catch (error) {
-          console.error(`차트 ${i} 캡처 실패:`, error);
+      if (chartContainer) {
+        // 차트 컨테이너 내에서 data-chart-image 속성을 가진 요소 찾기
+        const chartImageElement = chartContainer.querySelector('[data-chart-image="true"]') as HTMLElement;
+        
+        if (chartImageElement) {
+          try {
+            const canvas = await html2canvas(chartImageElement, {
+              scale: 2,
+              backgroundColor: '#ffffff',
+              logging: false,
+              useCORS: true,
+            });
+            chartImages.push(canvas.toDataURL('image/png'));
+          } catch (error) {
+            console.error(`차트 ${i} 캡처 실패:`, error);
+            chartImages.push('');
+          }
+        } else {
+          console.warn(`차트 ${i}의 이미지 영역을 찾을 수 없습니다.`);
           chartImages.push('');
         }
       } else {

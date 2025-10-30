@@ -53,7 +53,7 @@ export const MultipleChoiceChart = ({ title, data, total }: MultipleChoiceChartP
           </TabsList>
 
           <TabsContent value="bar" className="space-y-4">
-            <div className="h-80">
+            <div className="h-80" data-chart-image="true">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={data}
@@ -81,7 +81,7 @@ export const MultipleChoiceChart = ({ title, data, total }: MultipleChoiceChartP
           </TabsContent>
 
           <TabsContent value="horizontal" className="space-y-4">
-            <div className="h-96">
+            <div className="h-96" data-chart-image="true">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={data}
@@ -108,7 +108,7 @@ export const MultipleChoiceChart = ({ title, data, total }: MultipleChoiceChartP
           </TabsContent>
 
           <TabsContent value="donut" className="space-y-4">
-            <div className="h-80">
+            <div className="h-80" data-chart-image="true">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -139,7 +139,7 @@ export const MultipleChoiceChart = ({ title, data, total }: MultipleChoiceChartP
           </TabsContent>
 
           <TabsContent value="radar" className="space-y-4">
-            <div className="h-80">
+            <div className="h-80" data-chart-image="true">
               <ResponsiveContainer width="100%" height="100%">
                 <RadarChart data={data}>
                   <PolarGrid />

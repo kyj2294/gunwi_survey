@@ -53,7 +53,7 @@ export const SingleChoiceChart = ({ title, data, total }: SingleChoiceChartProps
           </TabsList>
           
           <TabsContent value="donut" className="space-y-4">
-            <div className="h-80">
+            <div className="h-80" data-chart-image="true">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -84,7 +84,7 @@ export const SingleChoiceChart = ({ title, data, total }: SingleChoiceChartProps
           </TabsContent>
 
           <TabsContent value="pie" className="space-y-4">
-            <div className="h-80">
+            <div className="h-80" data-chart-image="true">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -109,7 +109,7 @@ export const SingleChoiceChart = ({ title, data, total }: SingleChoiceChartProps
           </TabsContent>
           
           <TabsContent value="bar" className="space-y-4">
-            <div className="h-80">
+            <div className="h-80" data-chart-image="true">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={data}
@@ -133,7 +133,7 @@ export const SingleChoiceChart = ({ title, data, total }: SingleChoiceChartProps
           </TabsContent>
 
           <TabsContent value="horizontal" className="space-y-4">
-            <div className="h-96">
+            <div className="h-96" data-chart-image="true">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={data}
