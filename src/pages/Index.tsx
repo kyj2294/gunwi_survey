@@ -43,21 +43,21 @@ const Index = () => {
     setIsAnalyzing(false);
     setUploadType(null);
   };
-  return <div className="min-h-screen bg-dashboard-bg">
+  return <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="bg-dashboard-card border-b shadow-sm">
-        <div className="container mx-auto px-4 py-6">
+      <header className="bg-card border-b">
+        <div className="container mx-auto px-6 py-8">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-primary/10 rounded-lg">
-                <BarChart3 className="h-6 w-6 text-primary" />
+            <div className="flex items-center gap-4">
+              <div className="p-3 bg-primary rounded-xl shadow-lg">
+                <BarChart3 className="h-8 w-8 text-primary-foreground" />
               </div>
               <div>
-                <h1 className="text-3xl font-bold text-foreground">군위군 설문조사 자동분석 서비스</h1>
-                <p className="text-muted-foreground">AI 기반 설문 결과 자동 분석 및 시각화</p>
+                <h1 className="text-4xl font-bold text-foreground tracking-tight">군위군 설문조사 분석</h1>
+                <p className="text-muted-foreground mt-1">AI 기반 자동 분석 및 시각화 플랫폼</p>
               </div>
             </div>
-            {surveyData.length > 0 && <Button variant="outline" onClick={resetUpload}>
+            {surveyData.length > 0 && <Button onClick={resetUpload} size="lg">
                 새 설문 업로드
               </Button>}
           </div>
@@ -65,163 +65,185 @@ const Index = () => {
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto px-4 py-8">
-        {surveyData.length === 0 ? <div className="max-w-4xl mx-auto space-y-8">
+      <main className="container mx-auto px-6 py-12">
+        {surveyData.length === 0 ? <div className="max-w-6xl mx-auto space-y-12">
             {uploadType === null ? <>
-                <div className="text-center space-y-4">
-                  <h2 className="text-2xl font-semibold">1. 설문 데이터 유형 선택</h2>
-                  <p className="text-muted-foreground">본 서비스는 군위군청 홈페이지 설문조사 데이터세트 및 구글,오피스 설문결과데이터세트 분석이 가능합니다.
-아래에서 선택해주세요</p>
+                <div className="text-center space-y-4 max-w-3xl mx-auto">
+                  <div className="inline-block px-4 py-2 bg-primary/10 text-primary rounded-full text-sm font-medium mb-2">
+                    Step 1
+                  </div>
+                  <h2 className="text-3xl font-bold text-foreground">설문 데이터 유형 선택</h2>
+                  <p className="text-muted-foreground text-lg">
+                    군위군청 홈페이지 설문조사 또는 구글/오피스 설문 데이터세트를 분석할 수 있습니다
+                  </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   {/* 군청 홈페이지 설문조사 */}
-                  <Card className="cursor-pointer transition-all hover:shadow-lg hover:border-primary/50 group" onClick={() => setUploadType("government")}>
-                    <CardHeader>
-                      <div className="mx-auto mb-4 p-4 bg-chart-1/10 rounded-full w-fit group-hover:bg-chart-1/20 transition-colors">
-                        <Building2 className="h-12 w-12 text-chart-1" />
+                  <Card className="cursor-pointer transition-all hover:shadow-xl hover:-translate-y-1 border-2 hover:border-primary group relative overflow-hidden" onClick={() => setUploadType("government")}>
+                    <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <CardHeader className="relative">
+                      <div className="mx-auto mb-6 p-5 bg-primary/10 rounded-2xl w-fit group-hover:bg-primary/20 group-hover:scale-110 transition-all">
+                        <Building2 className="h-14 w-14 text-primary" />
                       </div>
-                      <CardTitle className="text-center text-xl">1). 홈페이지 설문조사 데이터세트</CardTitle>
-                      <CardDescription className="text-center">
-                        집계된 응답 데이터 (문항별 선택지와 응답자 수)
+                      <CardTitle className="text-center text-2xl mb-2">홈페이지 설문조사</CardTitle>
+                      <CardDescription className="text-center text-base">
+                        집계된 응답 데이터 분석
                       </CardDescription>
                     </CardHeader>
-                    <CardContent className="space-y-3 text-sm text-muted-foreground">
-                      <div className="flex items-start gap-2">
-                        <div className="w-1.5 h-1.5 bg-chart-1 rounded-full mt-1.5"></div>
-                        <span>각 문항별로 선택지와 응답자 수가 표 형태로 정리된 데이터</span>
+                    <CardContent className="space-y-4 text-sm relative">
+                      <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50">
+                        <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0"></div>
+                        <span className="text-foreground">문항별 선택지와 응답자 수가 표 형태로 정리된 데이터</span>
                       </div>
-                      <div className="flex items-start gap-2">
-                        <div className="w-1.5 h-1.5 bg-chart-1 rounded-full mt-1.5"></div>
-                        <span>군청 설문조사 시스템에서 다운로드한 Excel 파일</span>
+                      <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50">
+                        <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0"></div>
+                        <span className="text-foreground">군청 설문조사 시스템 Excel 파일</span>
                       </div>
-                      <div className="flex items-start gap-2">
-                        <div className="w-1.5 h-1.5 bg-chart-1 rounded-full mt-1.5"></div>
-                        <span>빠른 분석과 시각화 제공</span>
+                      <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50">
+                        <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0"></div>
+                        <span className="text-foreground">빠른 분석과 시각화 제공</span>
                       </div>
                     </CardContent>
                   </Card>
 
                   {/* 구글 설문폼 */}
-                  <Card className="cursor-pointer transition-all hover:shadow-lg hover:border-primary/50 group" onClick={() => setUploadType("google")}>
-                    <CardHeader>
-                      <div className="mx-auto mb-4 p-4 bg-chart-2/10 rounded-full w-fit group-hover:bg-chart-2/20 transition-colors">
-                        <FileSpreadsheet className="h-12 w-12 text-chart-2" />
+                  <Card className="cursor-pointer transition-all hover:shadow-xl hover:-translate-y-1 border-2 hover:border-primary group relative overflow-hidden" onClick={() => setUploadType("google")}>
+                    <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <CardHeader className="relative">
+                      <div className="mx-auto mb-6 p-5 bg-primary/10 rounded-2xl w-fit group-hover:bg-primary/20 group-hover:scale-110 transition-all">
+                        <FileSpreadsheet className="h-14 w-14 text-primary" />
                       </div>
-                      <CardTitle className="text-center text-xl">2) 일반 구글 설문조사 데이터세트</CardTitle>
-                      <CardDescription className="text-center">
-                        개별 응답 데이터 (응답자별 원시 데이터)
+                      <CardTitle className="text-center text-2xl mb-2">구글 설문조사</CardTitle>
+                      <CardDescription className="text-center text-base">
+                        개별 응답 데이터 분석
                       </CardDescription>
                     </CardHeader>
-                    <CardContent className="space-y-3 text-sm text-muted-foreground">
-                      <div className="flex items-start gap-2">
-                        <div className="w-1.5 h-1.5 bg-chart-2 rounded-full mt-1.5"></div>
-                        <span>각 행이 개별 응답자, 각 열이 질문인 형태의 데이터</span>
+                    <CardContent className="space-y-4 text-sm relative">
+                      <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50">
+                        <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0"></div>
+                        <span className="text-foreground">응답자별 원시 데이터 형태</span>
                       </div>
-                      <div className="flex items-start gap-2">
-                        <div className="w-1.5 h-1.5 bg-chart-2 rounded-full mt-1.5"></div>
-                        <span>구글 설문지, 네이버 폼 등에서 다운로드한 CSV/Excel 파일</span>
+                      <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50">
+                        <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0"></div>
+                        <span className="text-foreground">구글폼, 네이버폼 CSV/Excel 파일</span>
                       </div>
-                      <div className="flex items-start gap-2">
-                        <div className="w-1.5 h-1.5 bg-chart-2 rounded-full mt-1.5"></div>
-                        <span>AI 기반 자동 문항 분류 및 상세 분석</span>
+                      <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50">
+                        <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0"></div>
+                        <span className="text-foreground">AI 기반 자동 문항 분류</span>
                       </div>
                     </CardContent>
                   </Card>
                 </div>
 
                 {/* Feature Overview */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
-                  <div className="text-center p-6 bg-dashboard-card rounded-lg border">
-                    <BarChart3 className="h-8 w-8 text-chart-1 mx-auto mb-3" />
-                    <h3 className="font-semibold mb-2">자동 분류</h3>
-                    <p className="text-sm text-muted-foreground">
-                      단일선택, 다중선택, 척도, 주관식 문항 자동 인식
-                    </p>
+                <div className="mt-16 pt-12 border-t">
+                  <div className="text-center mb-10">
+                    <h3 className="text-2xl font-bold text-foreground mb-2">주요 기능</h3>
+                    <p className="text-muted-foreground">AI 기반 자동화 분석 시스템</p>
                   </div>
-                  <div className="text-center p-6 bg-dashboard-card rounded-lg border">
-                    <TrendingUp className="h-8 w-8 text-chart-2 mx-auto mb-3" />
-                    <h3 className="font-semibold mb-2">다양한 시각화</h3>
-                    <p className="text-sm text-muted-foreground">
-                      파이차트, 막대차트, 워드클라우드 등 최적화된 차트
-                    </p>
-                  </div>
-                  <div className="text-center p-6 bg-dashboard-card rounded-lg border">
-                    <Brain className="h-8 w-8 text-chart-3 mx-auto mb-3" />
-                    <h3 className="font-semibold mb-2">AI 분석</h3>
-                    <p className="text-sm text-muted-foreground">
-                      장문 응답 요약 및 감성 분석
-                    </p>
-                  </div>
-                  <div className="text-center p-6 bg-dashboard-card rounded-lg border">
-                    <FileText className="h-8 w-8 text-chart-4 mx-auto mb-3" />
-                    <h3 className="font-semibold mb-2">보고서 다운로드</h3>
-                    <p className="text-sm text-muted-foreground">
-                      분석 결과를 다양한 형식으로 다운로드
-                    </p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div className="text-center p-8 bg-card rounded-xl border-2 hover:border-primary/50 transition-all group">
+                      <div className="p-4 bg-primary/10 rounded-2xl w-fit mx-auto mb-4 group-hover:bg-primary/20 transition-colors">
+                        <BarChart3 className="h-10 w-10 text-primary" />
+                      </div>
+                      <h3 className="font-bold text-lg mb-3 text-foreground">자동 분류</h3>
+                      <p className="text-sm text-muted-foreground leading-relaxed">
+                        단일선택, 다중선택, 척도, 주관식 문항 자동 인식
+                      </p>
+                    </div>
+                    <div className="text-center p-8 bg-card rounded-xl border-2 hover:border-primary/50 transition-all group">
+                      <div className="p-4 bg-primary/10 rounded-2xl w-fit mx-auto mb-4 group-hover:bg-primary/20 transition-colors">
+                        <TrendingUp className="h-10 w-10 text-primary" />
+                      </div>
+                      <h3 className="font-bold text-lg mb-3 text-foreground">다양한 시각화</h3>
+                      <p className="text-sm text-muted-foreground leading-relaxed">
+                        파이차트, 막대차트, 워드클라우드 등 최적화된 차트
+                      </p>
+                    </div>
+                    <div className="text-center p-8 bg-card rounded-xl border-2 hover:border-primary/50 transition-all group">
+                      <div className="p-4 bg-primary/10 rounded-2xl w-fit mx-auto mb-4 group-hover:bg-primary/20 transition-colors">
+                        <Brain className="h-10 w-10 text-primary" />
+                      </div>
+                      <h3 className="font-bold text-lg mb-3 text-foreground">AI 분석</h3>
+                      <p className="text-sm text-muted-foreground leading-relaxed">
+                        장문 응답 요약 및 감성 분석
+                      </p>
+                    </div>
+                    <div className="text-center p-8 bg-card rounded-xl border-2 hover:border-primary/50 transition-all group">
+                      <div className="p-4 bg-primary/10 rounded-2xl w-fit mx-auto mb-4 group-hover:bg-primary/20 transition-colors">
+                        <FileText className="h-10 w-10 text-primary" />
+                      </div>
+                      <h3 className="font-bold text-lg mb-3 text-foreground">보고서 다운로드</h3>
+                      <p className="text-sm text-muted-foreground leading-relaxed">
+                        분석 결과를 다양한 형식으로 다운로드
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </> : uploadType === "government" ? <div className="space-y-4">
-                <Button variant="outline" onClick={() => setUploadType(null)}>
+              </> : uploadType === "government" ? <div className="space-y-6">
+                <Button variant="outline" size="lg" onClick={() => setUploadType(null)}>
                   ← 뒤로 가기
                 </Button>
                 <GovernmentSurveyUpload onUploadComplete={handleGovernmentUpload} />
-              </div> : <div className="space-y-4">
-                <Button variant="outline" onClick={() => setUploadType(null)}>
+              </div> : <div className="space-y-6">
+                <Button variant="outline" size="lg" onClick={() => setUploadType(null)}>
                   ← 뒤로 가기
                 </Button>
                 <FileUpload onFileUpload={handleFileUpload} />
               </div>}
-          </div> : isAnalyzing ? <div className="max-w-2xl mx-auto">
-            <Card className="border-2 border-primary/20 bg-gradient-to-br from-primary/5 to-chart-3/5">
-              <CardHeader className="text-center">
-                <div className="mx-auto mb-4 p-3 bg-primary/10 rounded-full w-fit">
-                  <Brain className="h-8 w-8 text-primary" />
+          </div> : isAnalyzing ? <div className="max-w-3xl mx-auto">
+            <Card className="border-2 border-primary/20 shadow-xl">
+              <CardHeader className="text-center pb-6">
+                <div className="mx-auto mb-6 p-5 bg-primary rounded-2xl w-fit shadow-lg">
+                  <Brain className="h-12 w-12 text-primary-foreground" />
                 </div>
-                <CardTitle className="text-2xl">AI가 설문 데이터를 분석 중입니다</CardTitle>
-                <CardDescription className="text-lg">
+                <CardTitle className="text-3xl mb-3">AI 분석 진행 중</CardTitle>
+                <CardDescription className="text-lg text-muted-foreground">
                   {fileName}의 문항을 자동으로 분류하고 있습니다
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="flex items-center justify-center gap-3">
-                  <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                  <span className="text-muted-foreground">분석 진행 중...</span>
+              <CardContent className="space-y-8 pb-8">
+                <div className="flex items-center justify-center gap-4 py-4">
+                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                  <span className="text-lg font-medium text-foreground">분석 진행 중...</span>
                 </div>
                 
-                <div className="space-y-3 text-sm text-muted-foreground">
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-primary rounded-full animate-pulse"></div>
-                    <span>컬럼명과 데이터 패턴 분석</span>
+                <div className="space-y-4">
+                  <div className="flex items-start gap-4 p-4 rounded-xl bg-muted/50 border">
+                    <div className="w-3 h-3 bg-primary rounded-full animate-pulse mt-1 flex-shrink-0"></div>
+                    <span className="text-foreground">컬럼명과 데이터 패턴 분석</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-chart-2 rounded-full animate-pulse"></div>
-                    <span>문항 유형 자동 분류 (단일선택, 다중선택, 척도, 주관식)</span>
+                  <div className="flex items-start gap-4 p-4 rounded-xl bg-muted/50 border">
+                    <div className="w-3 h-3 bg-primary rounded-full animate-pulse mt-1 flex-shrink-0"></div>
+                    <span className="text-foreground">문항 유형 자동 분류 (단일선택, 다중선택, 척도, 주관식)</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-chart-3 rounded-full animate-pulse"></div>
-                    <span>OpenAI API를 통한 고급 분석</span>
+                  <div className="flex items-start gap-4 p-4 rounded-xl bg-muted/50 border">
+                    <div className="w-3 h-3 bg-primary rounded-full animate-pulse mt-1 flex-shrink-0"></div>
+                    <span className="text-foreground">AI 기반 고급 분석 수행</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-chart-4 rounded-full animate-pulse"></div>
-                    <span>시각화를 위한 통계 계산</span>
+                  <div className="flex items-start gap-4 p-4 rounded-xl bg-muted/50 border">
+                    <div className="w-3 h-3 bg-primary rounded-full animate-pulse mt-1 flex-shrink-0"></div>
+                    <span className="text-foreground">시각화를 위한 통계 계산</span>
                   </div>
                 </div>
 
-                <div className="bg-muted/50 rounded-lg p-4 text-center">
-                  <p className="text-sm text-muted-foreground">
-                    총 <span className="font-semibold text-foreground">{surveyData.length}개</span>의 응답 데이터를 처리하고 있습니다
+                <div className="bg-primary/10 rounded-xl p-6 text-center border-2 border-primary/20">
+                  <p className="text-base">
+                    총 <span className="font-bold text-primary text-xl">{surveyData.length}개</span>의 응답 데이터를 처리하고 있습니다
                   </p>
                 </div>
               </CardContent>
             </Card>
-          </div> : <div className="space-y-6">
-            <div className="bg-dashboard-card p-6 rounded-lg border">
-              <h2 className="text-xl font-semibold mb-2">분석 결과: {fileName}</h2>
-              <p className="text-muted-foreground">
-                총 {surveyData.length}개의 응답이 {questions.length}개 문항으로 분석되었습니다.
-              </p>
-            </div>
+          </div> : <div className="space-y-8">
+            <Card className="border-2 shadow-lg">
+              <CardHeader>
+                <CardTitle className="text-2xl">분석 결과: {fileName}</CardTitle>
+                <CardDescription className="text-base">
+                  총 {surveyData.length}개의 응답이 {questions.length}개 문항으로 분석되었습니다
+                </CardDescription>
+              </CardHeader>
+            </Card>
             
             <SurveyDashboard questions={questions} totalResponses={surveyData.length} fileName={fileName} />
           </div>}
