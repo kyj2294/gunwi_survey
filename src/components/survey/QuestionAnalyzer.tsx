@@ -297,32 +297,59 @@ export const getQuestionStats = (question: QuestionType) => {
 
 const getSingleChoiceStats = (data: any[]) => {
   const counts: Record<string, number> = {};
-  data.forEach(val => {
-    const key = String(val);
+  
+  // 빈 값 필터링
+  const validData = data.filter(val => {
+    return val !== null && val !== undefined && String(val).trim() !== '';
+  });
+  
+  console.log('단일선택 - 원본 데이터:', data.length, '유효 데이터:', validData.length);
+  
+  validData.forEach(val => {
+    const key = String(val).trim();
     counts[key] = (counts[key] || 0) + 1;
   });
 
+  if (Object.keys(counts).length === 0) {
+    return {
+      total: data.length,
+      distribution: [{
+        name: '응답 없음',
+        value: 0,
+        percentage: '0.0'
+      }]
+    };
+  }
+
   return {
-    total: data.length,
-    distribution: Object.entries(counts).map(([key, value]) => ({
-      name: key,
-      value,
-      percentage: (value / data.length * 100).toFixed(1)
-    }))
+    total: validData.length,
+    distribution: Object.entries(counts)
+      .sort(([,a], [,b]) => b - a)
+      .map(([key, value]) => ({
+        name: key,
+        value,
+        percentage: (value / validData.length * 100).toFixed(1)
+      }))
   };
 };
 
 const getMultipleChoiceStats = (data: any[]) => {
   const counts: Record<string, number> = {};
   
-  data.forEach(val => {
-    if (!val || val === '' || val === null || val === undefined) return;
-    
-    // 한국어 설문에서 자주 사용되는 구분자들로 분리
-    let choices: string[] = [];
+  // 빈 값 필터링
+  const validData = data.filter(val => {
+    return val !== null && val !== undefined && String(val).trim() !== '';
+  });
+  
+  console.log('다중선택 - 원본 데이터:', data.length, '유효 데이터:', validData.length);
+  console.log('다중선택 - 샘플 데이터:', validData.slice(0, 3));
+  
+  validData.forEach(val => {
     const strValue = String(val).trim();
     
-    // 다양한 구분자로 분리: 쉼표, 세미콜론, 슬래시, 한국어 쉼표, "및", "그리고", 줄바꿈 등
+    // 다양한 구분자로 분리
+    let choices: string[] = [];
+    
     if (strValue.includes(',')) {
       choices = strValue.split(',');
     } else if (strValue.includes(';')) {
@@ -338,7 +365,6 @@ const getMultipleChoiceStats = (data: any[]) => {
     } else if (strValue.includes('\n')) {
       choices = strValue.split('\n');
     } else {
-      // 구분자가 없으면 단일 값으로 처리
       choices = [strValue];
     }
     
@@ -350,12 +376,13 @@ const getMultipleChoiceStats = (data: any[]) => {
     });
   });
 
-  // 비어있는 결과인 경우 기본 처리
+  console.log('다중선택 - 집계 결과:', counts);
+
   if (Object.keys(counts).length === 0) {
     return {
       total: data.length,
       distribution: [{
-        name: '데이터 없음',
+        name: '응답 없음',
         value: 0,
         percentage: '0.0'
       }]
@@ -363,21 +390,36 @@ const getMultipleChoiceStats = (data: any[]) => {
   }
 
   return {
-    total: data.length,
+    total: validData.length,
     distribution: Object.entries(counts)
-      .sort(([,a], [,b]) => b - a) // 선택 횟수 기준 내림차순 정렬
+      .sort(([,a], [,b]) => b - a)
       .map(([key, value]) => ({
         name: key,
         value,
-        percentage: (value / data.length * 100).toFixed(1)
+        percentage: (value / validData.length * 100).toFixed(1)
       }))
   };
 };
 
 const getScaleStats = (data: any[]) => {
-  const numbers = data.map(val => Number(val)).filter(num => !isNaN(num));
-  const counts: Record<number, number> = {};
+  const validData = data.filter(val => val !== null && val !== undefined && String(val).trim() !== '');
+  const numbers = validData.map(val => Number(val)).filter(num => !isNaN(num) && isFinite(num));
   
+  console.log('척도형 - 원본 데이터:', data.length, '유효 데이터:', validData.length, '숫자 데이터:', numbers.length);
+  
+  if (numbers.length === 0) {
+    return {
+      total: data.length,
+      average: '0',
+      distribution: [{
+        name: '0',
+        value: 0,
+        percentage: '0.0'
+      }]
+    };
+  }
+  
+  const counts: Record<number, number> = {};
   numbers.forEach(num => {
     counts[num] = (counts[num] || 0) + 1;
   });
@@ -385,7 +427,7 @@ const getScaleStats = (data: any[]) => {
   const average = numbers.reduce((sum, num) => sum + num, 0) / numbers.length;
 
   return {
-    total: data.length,
+    total: numbers.length,
     average: average.toFixed(2),
     distribution: Object.entries(counts).map(([key, value]) => ({
       name: key,
