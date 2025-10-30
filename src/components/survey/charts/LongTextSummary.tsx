@@ -22,8 +22,9 @@ export const LongTextSummary = ({
     neutral: number;
   } | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [showAllResponses, setShowAllResponses] = useState(false);
   
-  const sampleResponses = data.slice(0, 3);
+  const displayedResponses = showAllResponses ? data : data.slice(0, 3);
 
   useEffect(() => {
     analyzeSentiment();
@@ -108,11 +109,11 @@ export const LongTextSummary = ({
           <div className="flex items-center gap-2">
             <FileText className="h-4 w-4" />
             <h4 className="font-medium">응답 샘플</h4>
-            <Badge variant="secondary">{sampleResponses.length}/{total}</Badge>
+            <Badge variant="secondary">{displayedResponses.length}/{total}</Badge>
           </div>
           
           <div className="space-y-3">
-            {sampleResponses.map((response, index) => <div key={index} className="p-4 border rounded-lg bg-card">
+            {displayedResponses.map((response, index) => <div key={index} className="p-4 border rounded-lg bg-card">
                 <div className="flex items-start gap-2 mb-2">
                   <Badge variant="outline" className="text-xs">응답 {index + 1}</Badge>
                   <Badge variant="secondary" className="text-xs">
@@ -125,9 +126,15 @@ export const LongTextSummary = ({
               </div>)}
           </div>
           
-          {total > 3 && <Button variant="outline" className="w-full">
-              전체 응답 보기 ({total - 3}개 더)
-            </Button>}
+          {total > 3 && (
+            <Button 
+              variant="outline" 
+              className="w-full"
+              onClick={() => setShowAllResponses(!showAllResponses)}
+            >
+              {showAllResponses ? '간단히 보기' : `전체 응답 보기 (${total - 3}개 더)`}
+            </Button>
+          )}
         </div>
 
         <div className="p-4 bg-dashboard-warning/10 rounded-lg border border-dashboard-warning/30">

@@ -1,4 +1,8 @@
+import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { FileText } from "lucide-react";
 
 interface WordCloudChartProps {
   title: string;
@@ -8,10 +12,16 @@ interface WordCloudChartProps {
   }>;
   total: number;
   totalWords: number;
+  originalData?: string[]; // 원본 응답 데이터 추가
 }
 
-export const WordCloudChart = ({ title, data, total, totalWords }: WordCloudChartProps) => {
+export const WordCloudChart = ({ title, data, total, totalWords, originalData }: WordCloudChartProps) => {
+  const [showAllResponses, setShowAllResponses] = useState(false);
   const maxValue = Math.max(...data.map(d => d.value));
+  
+  const displayedResponses = showAllResponses 
+    ? (originalData || []) 
+    : (originalData || []).slice(0, 5);
   
   const getWordSize = (value: number) => {
     const minSize = 16;
@@ -125,6 +135,43 @@ export const WordCloudChart = ({ title, data, total, totalWords }: WordCloudChar
             ))}
           </div>
         </div>
+
+        {/* 원본 응답 샘플 */}
+        {originalData && originalData.length > 0 && (
+          <div className="mt-6 space-y-4">
+            <div className="flex items-center gap-2">
+              <FileText className="h-4 w-4" />
+              <h4 className="font-medium">응답 샘플</h4>
+              <Badge variant="secondary">{displayedResponses.length}/{originalData.length}</Badge>
+            </div>
+            
+            <div className="space-y-3">
+              {displayedResponses.map((response, index) => (
+                <div key={index} className="p-4 border rounded-lg bg-card">
+                  <div className="flex items-start gap-2 mb-2">
+                    <Badge variant="outline" className="text-xs">응답 {showAllResponses ? index + 1 : index + 1}</Badge>
+                    <Badge variant="secondary" className="text-xs">
+                      {response.length}자
+                    </Badge>
+                  </div>
+                  <p className="text-sm leading-relaxed">
+                    {response}
+                  </p>
+                </div>
+              ))}
+            </div>
+            
+            {originalData.length > 5 && (
+              <Button 
+                variant="outline" 
+                className="w-full"
+                onClick={() => setShowAllResponses(!showAllResponses)}
+              >
+                {showAllResponses ? '간단히 보기' : `전체 응답 보기 (${originalData.length - 5}개 더)`}
+              </Button>
+            )}
+          </div>
+        )}
       </CardContent>
     </Card>
   );

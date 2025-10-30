@@ -155,6 +155,7 @@ export const SurveyDashboard = ({ questions, totalResponses, fileName }: SurveyD
             data={stats.topWords || []}
             total={stats.total || 0}
             totalWords={stats.totalWords || 0}
+            originalData={question.data}
           />
         );
       case 'long-text':
