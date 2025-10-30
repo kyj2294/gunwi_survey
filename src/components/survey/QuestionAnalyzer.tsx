@@ -407,6 +407,24 @@ const getShortTextStats = (data: any[]) => {
     '아니오', '아니요', '아님'
   ];
   
+  // 일반적인 한국어 조사 패턴
+  const particlePatterns = [
+    /[은는이가을를의에와과도만](서|요|는|다|라)?$/,
+    /에서$/,
+    /부터$/,
+    /까지$/,
+    /로$/,
+    /으로$/,
+    /께서$/,
+    /한테$/,
+    /보다$/,
+    /처럼$/,
+    /마저$/,
+    /조차$/,
+    /밖에$/,
+    /같이$/
+  ];
+  
   // 무의미한 응답 제외
   const filteredData = data.filter(val => {
     const strVal = String(val).trim().toLowerCase();
@@ -422,20 +440,32 @@ const getShortTextStats = (data: any[]) => {
   const wordCounts: Record<string, number> = {};
   
   filteredData.forEach(val => {
-    const words = String(val).toLowerCase()
-      .replace(/[^\w\s가-힣]/g, '')
+    const words = String(val)
+      .replace(/[^\w\s가-힣]/g, ' ')
       .split(/\s+/)
+      .map(word => word.trim())
       .filter(word => {
-        // 길이 체크
-        if (word.length < 2) return false;
+        // 한글자 단어 제거 (조사 포함)
+        if (word.length <= 1) return false;
         // 무의미한 단어 제외
-        return !meaninglessPatterns.some(pattern => 
-          word === pattern.toLowerCase()
-        );
-      });
+        if (meaninglessPatterns.some(pattern => 
+          word.toLowerCase() === pattern.toLowerCase()
+        )) return false;
+        return true;
+      })
+      .map(word => {
+        // 조사 제거하여 명사 추출
+        let noun = word;
+        for (const pattern of particlePatterns) {
+          noun = noun.replace(pattern, '');
+        }
+        return noun;
+      })
+      .filter(word => word.length >= 2); // 조사 제거 후 다시 길이 체크
     
     words.forEach(word => {
-      wordCounts[word] = (wordCounts[word] || 0) + 1;
+      const lowerWord = word.toLowerCase();
+      wordCounts[lowerWord] = (wordCounts[lowerWord] || 0) + 1;
     });
   });
 

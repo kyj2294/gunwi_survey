@@ -40,8 +40,7 @@ export const WordCloudChart = ({ title, data, total, totalWords }: WordCloudChar
 
   // 더 자연스러운 워드클라우드 레이아웃을 위한 스타일 생성
   const getRandomRotation = (index: number) => {
-    const rotations = [0, 15, -15, 30, -30, 45, -45];
-    return rotations[index % rotations.length];
+    return 0; // 기울기 없음
   };
 
   const getRandomPosition = (index: number) => {
