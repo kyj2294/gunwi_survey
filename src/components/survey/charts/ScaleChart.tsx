@@ -52,31 +52,40 @@ export const ScaleChart = ({ title, data, total, average }: ScaleChartProps) => 
           </ResponsiveContainer>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-          <div className="text-center p-4 bg-muted/30 rounded-lg">
-            <div className="text-2xl font-bold text-dashboard-accent">{average}</div>
-            <div className="text-sm text-muted-foreground">평균 점수</div>
-          </div>
-          <div className="text-center p-4 bg-muted/30 rounded-lg">
-            <div className="text-2xl font-bold text-dashboard-success">{total}</div>
-            <div className="text-sm text-muted-foreground">총 응답</div>
-          </div>
-          <div className="text-center p-4 bg-muted/30 rounded-lg">
-            <div className="text-2xl font-bold text-dashboard-warning">
-              {Math.max(...data.map(d => Number(d.name)))}
+        {/* 평균 점수 강조 표시 */}
+        <div className="mb-8 p-6 bg-primary/5 rounded-xl border-2 border-primary/20">
+          <div className="flex items-center justify-center gap-6">
+            <div className="text-center">
+              <div className="text-sm font-medium text-muted-foreground mb-2">평균 점수</div>
+              <div className="text-6xl font-bold text-primary">{average}</div>
+              <div className="text-sm text-muted-foreground mt-2">
+                / {Math.max(...data.map(d => Number(d.name)))}점
+              </div>
             </div>
-            <div className="text-sm text-muted-foreground">최고 점수</div>
-          </div>
-          <div className="text-center p-4 bg-muted/30 rounded-lg">
-            <div className="text-2xl font-bold text-dashboard-danger">
-              {Math.min(...data.map(d => Number(d.name)))}
+            <div className="h-20 w-px bg-border"></div>
+            <div className="grid grid-cols-3 gap-6">
+              <div className="text-center">
+                <div className="text-sm text-muted-foreground mb-1">총 응답</div>
+                <div className="text-2xl font-bold text-foreground">{total}명</div>
+              </div>
+              <div className="text-center">
+                <div className="text-sm text-muted-foreground mb-1">최고점</div>
+                <div className="text-2xl font-bold text-dashboard-success">
+                  {Math.max(...data.map(d => Number(d.name)))}점
+                </div>
+              </div>
+              <div className="text-center">
+                <div className="text-sm text-muted-foreground mb-1">최저점</div>
+                <div className="text-2xl font-bold text-dashboard-danger">
+                  {Math.min(...data.map(d => Number(d.name)))}점
+                </div>
+              </div>
             </div>
-            <div className="text-sm text-muted-foreground">최저 점수</div>
           </div>
         </div>
 
         <div className="space-y-2">
-          <h4 className="font-medium">점수별 분포</h4>
+          <h4 className="font-medium text-lg">상세 결과</h4>
           <div className="space-y-2">
             {data.map((item) => (
               <div key={item.name} className="flex items-center gap-4">
@@ -87,7 +96,7 @@ export const ScaleChart = ({ title, data, total, average }: ScaleChartProps) => 
                     style={{ width: `${item.percentage}%` }}
                   />
                 </div>
-                <span className="text-sm text-muted-foreground w-16 text-right">
+                <span className="text-sm text-muted-foreground w-24 text-right">
                   {item.value}명 ({item.percentage}%)
                 </span>
               </div>
