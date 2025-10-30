@@ -1,7 +1,7 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
-const openAIApiKey = Deno.env.get('OPENAI_API_KEY');
+const lovableApiKey = Deno.env.get('LOVABLE_API_KEY');
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -25,18 +25,90 @@ interface AnalysisResult {
   isObjective: boolean;
 }
 
+// 간단한 폴백 분류 로직 (AI 실패 시 사용)
+function classifyColumnsFallback(columns: AnalysisRequest['columns']): AnalysisResult[] {
+  return columns.map((col) => {
+    const samples = (col.sampleData || []).map((v) => String(v ?? '').trim()).filter(Boolean);
+    const textJoined = samples.join(' ');
+    const delimiters = [',', ';', '/', '|', '·', 'ㆍ', '‧', '、', '\n', ' 및 ', ' 그리고 '];
+    const hasDelimiter = samples.some((s) => delimiters.some((d) => s.includes(d)));
+    const numericSamples = samples.map((s) => Number(s)).filter((n) => !isNaN(n) && isFinite(n));
+    const numericRatio = samples.length > 0 ? numericSamples.length / samples.length : 0;
+
+    const colLower = col.column.toLowerCase();
+    const isScaleKeyword = /점|척도|평점|만족|추천|점수/i.test(col.column);
+
+    // scale (척도형) 판단: 숫자 위주 + 키워드 또는 값 범위가 1~5/1~7/1~10에 주로 위치
+    let isScale = false;
+    if (numericRatio >= 0.6 || isScaleKeyword) {
+      const min = Math.min(...numericSamples, 99999);
+      const max = Math.max(...numericSamples, -99999);
+      if (min >= 0 && max <= 10) {
+        isScale = true;
+      }
+    }
+
+    if (isScale) {
+      return {
+        column: col.column,
+        type: 'single-choice', // 단일선택으로 들어오되 척도 의도
+        reason: '숫자 위주의 응답과 척도/점수 관련 키워드로 보아 척도형(5·7·10점) 의도',
+        confidence: 0.85,
+        isObjective: true,
+      };
+    }
+
+    if (hasDelimiter) {
+      return {
+        column: col.column,
+        type: 'multiple-choice',
+        reason: '응답에 구분자(,;/|·/및/그리고/줄바꿈)가 다수 포함되어 복수선택으로 판단',
+        confidence: 0.85,
+        isObjective: true,
+      };
+    }
+
+    // 단일선택 vs 단답/장문: 고유값이 적고 평균 글자수 짧으면 단일선택
+    if (col.uniqueCount <= 10 && col.avgLength <= 12) {
+      return {
+        column: col.column,
+        type: 'single-choice',
+        reason: '고유값이 적고 응답 길이가 짧아 객관식 단일선택으로 판단',
+        confidence: 0.8,
+        isObjective: true,
+      };
+    }
+
+    // 평균 길이가 긴 경우 장문
+    if (col.avgLength >= 50) {
+      return {
+        column: col.column,
+        type: 'long-text',
+        reason: '응답 평균 글자수가 길어 장문형으로 판단',
+        confidence: 0.8,
+        isObjective: false,
+      };
+    }
+
+    // 그 외 단답
+    return {
+      column: col.column,
+      type: 'short-text',
+      reason: '고유값이 많고 응답 길이가 짧아 단답형으로 판단',
+      confidence: 0.75,
+      isObjective: false,
+    };
+  });
+}
+
 serve(async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
-  if (!openAIApiKey) {
-    console.error('OpenAI API key not found');
-    return new Response(JSON.stringify({ error: 'OpenAI API key not configured' }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+  if (!lovableApiKey) {
+    console.warn('LOVABLE_API_KEY not found. Proceeding with fallback classification.');
   }
 
   try {
@@ -46,6 +118,14 @@ serve(async (req) => {
     if (!columns || columns.length === 0) {
       return new Response(JSON.stringify({ error: 'No columns provided' }), {
         status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // LOVABLE_API_KEY가 없으면 즉시 폴백 분류 사용
+    if (!lovableApiKey) {
+      const results = classifyColumnsFallback(columns);
+      return new Response(JSON.stringify({ results }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
