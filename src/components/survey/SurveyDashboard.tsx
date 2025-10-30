@@ -319,7 +319,7 @@ export const SurveyDashboard = ({ questions, totalResponses, fileName }: SurveyD
                     </CollapsibleTrigger>
                     <CollapsibleContent>
                       <div className="mt-2 p-3 bg-muted rounded-md">
-                        <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">
+                        <p className="text-base text-muted-foreground leading-relaxed whitespace-pre-wrap">
                           {aiAnalysis[`${question.column}-${index}`]}
                         </p>
                       </div>
