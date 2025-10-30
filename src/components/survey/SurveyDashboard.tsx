@@ -273,7 +273,7 @@ export const SurveyDashboard = ({ questions, totalResponses, fileName }: SurveyD
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <Brain className="h-4 w-4 text-primary" />
-                    <span className="text-sm font-medium">AI 분석</span>
+                    <span className="text-base font-medium">AI 분석</span>
                   </div>
                   {/* 텍스트 문항이 아닌 경우에만 버튼 표시 */}
                   {question.type !== 'long-text' && question.type !== 'short-text' && (
@@ -302,7 +302,7 @@ export const SurveyDashboard = ({ questions, totalResponses, fileName }: SurveyD
                 {loadingAnalysis[`${question.column}-${index}`] && (
                   <div className="flex items-center gap-2 p-3 bg-muted rounded-md">
                     <Loader2 className="h-4 w-4 animate-spin text-primary" />
-                    <span className="text-sm text-muted-foreground">AI가 응답을 분석하고 있습니다...</span>
+                    <span className="text-base text-muted-foreground">AI가 응답을 분석하고 있습니다...</span>
                   </div>
                 )}
                 
@@ -312,7 +312,7 @@ export const SurveyDashboard = ({ questions, totalResponses, fileName }: SurveyD
                     onOpenChange={(open) => setOpenAnalysis(prev => ({ ...prev, [`${question.column}-${index}`]: open }))}
                   >
                     <CollapsibleTrigger asChild>
-                      <Button variant="ghost" size="sm" className="w-full justify-between h-8 text-xs">
+                      <Button variant="ghost" size="sm" className="w-full justify-between h-8 text-sm">
                         AI 분석 결과 {openAnalysis[`${question.column}-${index}`] ? '숨기기' : '보기'}
                         <ChevronDown className={`h-3 w-3 transition-transform ${openAnalysis[`${question.column}-${index}`] ? 'rotate-180' : ''}`} />
                       </Button>
