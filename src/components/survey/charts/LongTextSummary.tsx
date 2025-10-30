@@ -69,30 +69,30 @@ export const LongTextSummary = ({
             </div>
           ) : sentimentAnalysis ? (
             <>
-              <div className="text-center p-4 bg-green-50 dark:bg-green-950/20 rounded-lg border border-green-200 dark:border-green-800">
-                <Smile className="h-8 w-8 mx-auto mb-2 text-green-600" />
-                <div className="text-2xl font-bold text-green-700 dark:text-green-400">
+              <div className="text-center p-4 bg-dashboard-success/10 rounded-lg border border-dashboard-success/30">
+                <Smile className="h-8 w-8 mx-auto mb-2 text-dashboard-success" />
+                <div className="text-2xl font-bold text-dashboard-success">
                   {sentimentAnalysis.positive}개
                 </div>
-                <div className="text-sm text-green-600 dark:text-green-500">
+                <div className="text-sm text-dashboard-success/80">
                   긍정적 ({((sentimentAnalysis.positive / total) * 100).toFixed(1)}%)
                 </div>
               </div>
-              <div className="text-center p-4 bg-gray-50 dark:bg-gray-900/20 rounded-lg border border-gray-200 dark:border-gray-800">
-                <Meh className="h-8 w-8 mx-auto mb-2 text-gray-600" />
-                <div className="text-2xl font-bold text-gray-700 dark:text-gray-400">
+              <div className="text-center p-4 bg-muted rounded-lg border">
+                <Meh className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
+                <div className="text-2xl font-bold text-foreground">
                   {sentimentAnalysis.neutral}개
                 </div>
-                <div className="text-sm text-gray-600 dark:text-gray-500">
+                <div className="text-sm text-muted-foreground">
                   중립적 ({((sentimentAnalysis.neutral / total) * 100).toFixed(1)}%)
                 </div>
               </div>
-              <div className="text-center p-4 bg-red-50 dark:bg-red-950/20 rounded-lg border border-red-200 dark:border-red-800">
-                <Frown className="h-8 w-8 mx-auto mb-2 text-red-600" />
-                <div className="text-2xl font-bold text-red-700 dark:text-red-400">
+              <div className="text-center p-4 bg-dashboard-danger/10 rounded-lg border border-dashboard-danger/30">
+                <Frown className="h-8 w-8 mx-auto mb-2 text-dashboard-danger" />
+                <div className="text-2xl font-bold text-dashboard-danger">
                   {sentimentAnalysis.negative}개
                 </div>
-                <div className="text-sm text-red-600 dark:text-red-500">
+                <div className="text-sm text-dashboard-danger/80">
                   부정적 ({((sentimentAnalysis.negative / total) * 100).toFixed(1)}%)
                 </div>
               </div>
@@ -130,12 +130,12 @@ export const LongTextSummary = ({
             </Button>}
         </div>
 
-        <div className="p-4 bg-amber-50 dark:bg-amber-950/20 rounded-lg border border-amber-200 dark:border-amber-800">
+        <div className="p-4 bg-dashboard-warning/10 rounded-lg border border-dashboard-warning/30">
           <div className="flex items-start gap-3">
-            <TrendingUp className="h-5 w-5 text-amber-600 dark:text-amber-400 mt-0.5" />
+            <TrendingUp className="h-5 w-5 text-dashboard-warning mt-0.5" />
             <div>
-              <h4 className="font-medium text-amber-800 dark:text-amber-200 mb-1">AI 분석 가능 항목</h4>
-              <ul className="text-sm text-amber-700 dark:text-amber-300 space-y-1">
+              <h4 className="font-medium text-foreground mb-1">AI 분석 가능 항목</h4>
+              <ul className="text-sm text-muted-foreground space-y-1">
                 <li>• 전체 의견 요약 및 핵심 키워드 추출</li>
                 <li>• 긍정/부정/중립 감성 분석</li>
                 <li>• 주제별 의견 분류 및 트렌드 분석</li>
