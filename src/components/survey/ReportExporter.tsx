@@ -8,9 +8,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Download, FileText, FileCode, FileSpreadsheet } from "lucide-react";
+import { Download, FileText, FileCode } from "lucide-react";
 import { QuestionType, getQuestionStats } from "./QuestionAnalyzer";
 import { useToast } from "@/hooks/use-toast";
+import html2canvas from "html2canvas";
 
 interface ReportExporterProps {
   questions: QuestionType[];
@@ -20,7 +21,35 @@ interface ReportExporterProps {
 
 export const ReportExporter = ({ questions, totalResponses, fileName }: ReportExporterProps) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isCapturing, setIsCapturing] = useState(false);
   const { toast } = useToast();
+
+  const captureCharts = async (): Promise<string[]> => {
+    const chartImages: string[] = [];
+    
+    for (let i = 0; i < questions.length; i++) {
+      const chartElement = document.querySelector(`[data-chart-container="chart-${i}"]`) as HTMLElement;
+      
+      if (chartElement) {
+        try {
+          const canvas = await html2canvas(chartElement, {
+            scale: 2,
+            backgroundColor: '#ffffff',
+            logging: false,
+            useCORS: true,
+          });
+          chartImages.push(canvas.toDataURL('image/png'));
+        } catch (error) {
+          console.error(`차트 ${i} 캡처 실패:`, error);
+          chartImages.push('');
+        }
+      } else {
+        chartImages.push('');
+      }
+    }
+    
+    return chartImages;
+  };
 
   const getQuestionTypeLabel = (type: string): string => {
     const labels: Record<string, string> = {
@@ -33,13 +62,18 @@ export const ReportExporter = ({ questions, totalResponses, fileName }: ReportEx
     return labels[type] || type;
   };
 
-  const exportAsMarkdown = () => {
-    let markdown = `# 설문 분석 보고서\n\n`;
-    markdown += `**파일명:** ${fileName}\n\n`;
-    markdown += `**총 응답자:** ${totalResponses}명\n\n`;
-    markdown += `**총 문항 수:** ${questions.length}개\n\n`;
-    markdown += `**분석 일시:** ${new Date().toLocaleString('ko-KR')}\n\n`;
-    markdown += `---\n\n`;
+  const exportAsMarkdown = async () => {
+    setIsCapturing(true);
+    
+    try {
+      const chartImages = await captureCharts();
+      
+      let markdown = `# 설문 분석 보고서\n\n`;
+      markdown += `**파일명:** ${fileName}\n\n`;
+      markdown += `**총 응답자:** ${totalResponses}명\n\n`;
+      markdown += `**총 문항 수:** ${questions.length}개\n\n`;
+      markdown += `**분석 일시:** ${new Date().toLocaleString('ko-KR')}\n\n`;
+      markdown += `---\n\n`;
 
     // 문항 유형별 통계
     const typeCount: Record<string, number> = {};
@@ -53,60 +87,81 @@ export const ReportExporter = ({ questions, totalResponses, fileName }: ReportEx
     });
     markdown += `\n---\n\n`;
 
-    // 각 문항별 분석
-    markdown += `## 문항별 상세 분석\n\n`;
-    questions.forEach((question, index) => {
-      markdown += `### ${index + 1}. ${question.label}\n\n`;
-      markdown += `**문항 유형:** ${getQuestionTypeLabel(question.type)}\n\n`;
-      markdown += `**분류 근거:** ${question.classificationReason}\n\n`;
-      markdown += `**신뢰도:** ${(question.confidence * 100).toFixed(0)}%\n\n`;
+      // 각 문항별 분석
+      markdown += `## 문항별 상세 분석\n\n`;
+      questions.forEach((question, index) => {
+        markdown += `### ${index + 1}. ${question.label}\n\n`;
+        markdown += `**문항 유형:** ${getQuestionTypeLabel(question.type)}\n\n`;
+        markdown += `**분류 근거:** ${question.classificationReason}\n\n`;
+        markdown += `**신뢰도:** ${(question.confidence * 100).toFixed(0)}%\n\n`;
 
-      // 통계 데이터 생성
-      const stats = getQuestionStats(question);
-      
-      if (stats && 'distribution' in stats && Array.isArray(stats.distribution)) {
-        markdown += `#### 응답 분포\n\n`;
-        markdown += `| 선택지 | 응답 수 | 비율 |\n`;
-        markdown += `|--------|---------|------|\n`;
-        stats.distribution.forEach((item: any) => {
-          markdown += `| ${item.name} | ${item.value}명 | ${item.percentage}% |\n`;
-        });
-        markdown += `\n`;
-      }
+        // 차트 이미지 추가
+        if (chartImages[index]) {
+          markdown += `#### 차트\n\n`;
+          markdown += `![${question.label} 차트](${chartImages[index]})\n\n`;
+        }
 
-      // 샘플 값 (최대 5개)
-      if (question.data && question.data.length > 0) {
-        markdown += `#### 샘플 응답\n\n`;
-        const uniqueSamples = [...new Set(question.data)].slice(0, 5);
-        uniqueSamples.forEach((value, i) => {
-          markdown += `${i + 1}. ${value}\n`;
-        });
-        markdown += `\n`;
-      }
+        // 통계 데이터 생성
+        const stats = getQuestionStats(question);
+        
+        if (stats && 'distribution' in stats && Array.isArray(stats.distribution)) {
+          markdown += `#### 응답 분포\n\n`;
+          markdown += `| 선택지 | 응답 수 | 비율 |\n`;
+          markdown += `|--------|---------|------|\n`;
+          stats.distribution.forEach((item: any) => {
+            markdown += `| ${item.name} | ${item.value}명 | ${item.percentage}% |\n`;
+          });
+          markdown += `\n`;
+        }
 
-      markdown += `---\n\n`;
-    });
+        // 샘플 값 (최대 5개)
+        if (question.data && question.data.length > 0) {
+          markdown += `#### 샘플 응답\n\n`;
+          const uniqueSamples = [...new Set(question.data)].slice(0, 5);
+          uniqueSamples.forEach((value, i) => {
+            markdown += `${i + 1}. ${value}\n`;
+          });
+          markdown += `\n`;
+        }
 
-    // 다운로드
-    const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `설문분석보고서_${fileName.replace(/\.[^/.]+$/, "")}_${new Date().getTime()}.md`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+        markdown += `---\n\n`;
+      });
 
-    toast({
-      title: "Markdown 파일 다운로드 완료",
-      description: "보고서가 성공적으로 다운로드되었습니다.",
-    });
-    setIsOpen(false);
+      // 다운로드
+      const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `설문분석보고서_${fileName.replace(/\.[^/.]+$/, "")}_${new Date().getTime()}.md`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      toast({
+        title: "Markdown 파일 다운로드 완료",
+        description: "보고서가 성공적으로 다운로드되었습니다.",
+      });
+      setIsOpen(false);
+    } catch (error) {
+      console.error('Markdown 내보내기 오류:', error);
+      toast({
+        title: "내보내기 실패",
+        description: "보고서 생성 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsCapturing(false);
+    }
   };
 
-  const exportAsHTML = () => {
-    let html = `<!DOCTYPE html>
+  const exportAsHTML = async () => {
+    setIsCapturing(true);
+    
+    try {
+      const chartImages = await captureCharts();
+      
+      let html = `<!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
@@ -171,60 +226,77 @@ export const ReportExporter = ({ questions, totalResponses, fileName }: ReportEx
     });
     html += `</tbody></table></div>`;
 
-    // 각 문항별 분석
-    html += `<div class="section"><h2>문항별 상세 분석</h2>`;
-    questions.forEach((question, index) => {
-      html += `
-      <div style="margin-top: 40px;">
-        <h3>${index + 1}. ${question.label}</h3>
-        <span class="badge badge-type">${getQuestionTypeLabel(question.type)}</span>`;
-      
-      html += `<p><strong>분류 근거:</strong> ${question.classificationReason}</p>`;
-      html += `<p><strong>신뢰도:</strong> ${(question.confidence * 100).toFixed(0)}%</p>`;
+      // 각 문항별 분석
+      html += `<div class="section"><h2>문항별 상세 분석</h2>`;
+      questions.forEach((question, index) => {
+        html += `
+        <div style="margin-top: 40px;">
+          <h3>${index + 1}. ${question.label}</h3>
+          <span class="badge badge-type">${getQuestionTypeLabel(question.type)}</span>`;
+        
+        html += `<p><strong>분류 근거:</strong> ${question.classificationReason}</p>`;
+        html += `<p><strong>신뢰도:</strong> ${(question.confidence * 100).toFixed(0)}%</p>`;
 
-      // 통계 데이터 생성
-      const stats = getQuestionStats(question);
-      
-      if (stats && 'distribution' in stats && Array.isArray(stats.distribution)) {
-        html += `<h4>응답 분포</h4>`;
-        html += `<table><thead><tr><th>선택지</th><th>응답 수</th><th>비율</th></tr></thead><tbody>`;
-        stats.distribution.forEach((item: any) => {
-          html += `<tr><td>${item.name}</td><td>${item.value}명</td><td>${item.percentage}%</td></tr>`;
-        });
-        html += `</tbody></table>`;
-      }
+        // 차트 이미지 추가
+        if (chartImages[index]) {
+          html += `<div style="margin: 20px 0; text-align: center;">
+            <img src="${chartImages[index]}" alt="${question.label} 차트" style="max-width: 100%; border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);" />
+          </div>`;
+        }
 
-      // 샘플 값 (최대 5개)
-      if (question.data && question.data.length > 0) {
-        html += `<h4>샘플 응답</h4><div class="sample-list">`;
-        const uniqueSamples = [...new Set(question.data)].slice(0, 5);
-        uniqueSamples.forEach((value, i) => {
-          html += `<div>${i + 1}. ${value}</div>`;
-        });
+        // 통계 데이터 생성
+        const stats = getQuestionStats(question);
+        
+        if (stats && 'distribution' in stats && Array.isArray(stats.distribution)) {
+          html += `<h4>응답 분포</h4>`;
+          html += `<table><thead><tr><th>선택지</th><th>응답 수</th><th>비율</th></tr></thead><tbody>`;
+          stats.distribution.forEach((item: any) => {
+            html += `<tr><td>${item.name}</td><td>${item.value}명</td><td>${item.percentage}%</td></tr>`;
+          });
+          html += `</tbody></table>`;
+        }
+
+        // 샘플 값 (최대 5개)
+        if (question.data && question.data.length > 0) {
+          html += `<h4>샘플 응답</h4><div class="sample-list">`;
+          const uniqueSamples = [...new Set(question.data)].slice(0, 5);
+          uniqueSamples.forEach((value, i) => {
+            html += `<div>${i + 1}. ${value}</div>`;
+          });
+          html += `</div>`;
+        }
+
         html += `</div>`;
-      }
+      });
 
-      html += `</div>`;
-    });
+      html += `</div></body></html>`;
 
-    html += `</div></body></html>`;
+      // 다운로드
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `설문분석보고서_${fileName.replace(/\.[^/.]+$/, "")}_${new Date().getTime()}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
 
-    // 다운로드
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `설문분석보고서_${fileName.replace(/\.[^/.]+$/, "")}_${new Date().getTime()}.html`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-
-    toast({
-      title: "HTML 파일 다운로드 완료",
-      description: "보고서가 성공적으로 다운로드되었습니다. 브라우저에서 열어보세요.",
-    });
-    setIsOpen(false);
+      toast({
+        title: "HTML 파일 다운로드 완료",
+        description: "보고서가 성공적으로 다운로드되었습니다. 브라우저에서 열어보세요.",
+      });
+      setIsOpen(false);
+    } catch (error) {
+      console.error('HTML 내보내기 오류:', error);
+      toast({
+        title: "내보내기 실패",
+        description: "보고서 생성 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsCapturing(false);
+    }
   };
 
   return (
@@ -247,12 +319,13 @@ export const ReportExporter = ({ questions, totalResponses, fileName }: ReportEx
             variant="outline"
             className="w-full justify-start gap-3 h-auto py-4"
             onClick={exportAsHTML}
+            disabled={isCapturing}
           >
             <FileCode className="h-5 w-5 text-chart-2" />
             <div className="text-left">
-              <div className="font-semibold">HTML 파일</div>
+              <div className="font-semibold">HTML 파일 {isCapturing && '(생성 중...)'}</div>
               <div className="text-xs text-muted-foreground">
-                브라우저에서 바로 열어볼 수 있는 스타일링된 보고서
+                차트 포함, 브라우저에서 바로 열어볼 수 있는 보고서
               </div>
             </div>
           </Button>
@@ -261,12 +334,13 @@ export const ReportExporter = ({ questions, totalResponses, fileName }: ReportEx
             variant="outline"
             className="w-full justify-start gap-3 h-auto py-4"
             onClick={exportAsMarkdown}
+            disabled={isCapturing}
           >
             <FileText className="h-5 w-5 text-chart-3" />
             <div className="text-left">
-              <div className="font-semibold">Markdown 파일</div>
+              <div className="font-semibold">Markdown 파일 {isCapturing && '(생성 중...)'}</div>
               <div className="text-xs text-muted-foreground">
-                텍스트 기반 보고서, 쉽게 편집 가능
+                차트 이미지 포함, 쉽게 편집 가능한 보고서
               </div>
             </div>
           </Button>

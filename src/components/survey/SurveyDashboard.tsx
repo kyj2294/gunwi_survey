@@ -263,7 +263,9 @@ export const SurveyDashboard = ({ questions, totalResponses, fileName }: SurveyD
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
-              {renderChart(question)}
+              <div data-chart-container={`chart-${index}`}>
+                {renderChart(question)}
+              </div>
               
               {/* AI 분석 섹션 */}
               <div className="border-t pt-4">
