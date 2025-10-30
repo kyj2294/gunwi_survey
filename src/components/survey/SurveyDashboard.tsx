@@ -268,6 +268,24 @@ export const SurveyDashboard = ({ questions, totalResponses, fileName }: SurveyD
                 {renderChart(question)}
               </div>
               
+              {/* 단일선택 척도형 평균값 표시 */}
+              {question.type === 'single-choice' && (() => {
+                const stats = getQuestionStats(question) as any;
+                const isScaleIntent = question.classificationReason && 
+                  (question.classificationReason.includes('척도') || 
+                   question.classificationReason.includes('점수'));
+                
+                return isScaleIntent && stats.average ? (
+                  <div className="flex items-center justify-center p-4 bg-muted rounded-md">
+                    <div className="text-center">
+                      <p className="text-sm text-muted-foreground mb-1">전체 평균</p>
+                      <p className="text-3xl font-bold text-primary">{stats.average}</p>
+                      <p className="text-xs text-muted-foreground mt-1">/ {Math.max(...question.data.filter(v => !isNaN(Number(v))).map(v => Number(v)))}</p>
+                    </div>
+                  </div>
+                ) : null;
+              })()}
+              
               {/* AI 분석 섹션 */}
               <div className="border-t pt-4">
                 <div className="flex items-center justify-between mb-2">

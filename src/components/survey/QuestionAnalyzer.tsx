@@ -281,7 +281,11 @@ export const getQuestionStats = (question: QuestionType) => {
 
   switch (type) {
     case 'single-choice':
-      return getSingleChoiceStats(data);
+      // 척도 의도가 있는지 확인 (10점척도, 7점척도, 5점척도 등)
+      const isScaleIntent = question.classificationReason && 
+        (question.classificationReason.includes('척도') || 
+         question.classificationReason.includes('점수'));
+      return getSingleChoiceStats(data, isScaleIntent);
     case 'multiple-choice':
       return getMultipleChoiceStats(data);
     case 'scale':
@@ -295,7 +299,7 @@ export const getQuestionStats = (question: QuestionType) => {
   }
 };
 
-const getSingleChoiceStats = (data: any[]) => {
+const getSingleChoiceStats = (data: any[], isScale: boolean = false) => {
   const counts: Record<string, number> = {};
   
   // 빈 값 필터링
@@ -321,8 +325,18 @@ const getSingleChoiceStats = (data: any[]) => {
     };
   }
 
+  // 척도형인 경우 평균 계산
+  let average: string | undefined = undefined;
+  if (isScale) {
+    const numbers = validData.map(val => Number(val)).filter(num => !isNaN(num) && isFinite(num));
+    if (numbers.length > 0) {
+      average = (numbers.reduce((sum, num) => sum + num, 0) / numbers.length).toFixed(2);
+    }
+  }
+
   return {
     total: validData.length,
+    average,
     distribution: Object.entries(counts)
       .sort(([,a], [,b]) => b - a)
       .map(([key, value]) => ({
