@@ -75,15 +75,17 @@ ${columns.map(col => `
 **중요: 응답의 "column" 필드에는 위에 제공된 정확한 컬럼명을 그대로 사용해야 합니다. 번호나 특수문자를 포함하여 완전히 동일하게 반환하세요.**
 
 각 컬럼에 대해 정확히 다음 JSON 형식으로 응답해주세요:
-[
-  {
-    "column": "제공된 정확한 컬럼명을 그대로 복사",
-    "type": "분류타입",  
-    "reason": "분류 이유",
-    "confidence": 0.8,
-    "isObjective": true
-  }
-]
+{
+  "results": [
+    {
+      "column": "제공된 정확한 컬럼명을 그대로 복사",
+      "type": "분류타입",  
+      "reason": "분류 이유",
+      "confidence": 0.8,
+      "isObjective": true
+    }
+  ]
+}
 
 confidence는 0.0-1.0 사이의 값으로, isObjective는 객관식(single-choice, multiple-choice, scale)일 때 true입니다.`;
 
@@ -100,10 +102,11 @@ confidence는 0.0-1.0 사이의 값으로, isObjective는 객관식(single-choic
         messages: [
           { 
             role: 'system', 
-            content: '당신은 설문조사 데이터 분석 전문가입니다. 컬럼명과 데이터를 분석해서 문항 유형을 정확히 분류해주세요.' 
+            content: '당신은 설문조사 데이터 분석 전문가입니다. 컬럼명과 데이터를 분석해서 문항 유형을 정확히 분류해주세요. 응답은 반드시 순수 JSON 배열 형식만 반환하고, 추가 설명이나 마크다운 코드 블록은 사용하지 마세요.' 
           },
           { role: 'user', content: prompt }
         ],
+        response_format: { type: "json_object" },
         temperature: 0.3,
         max_tokens: 2000,
       }),
@@ -119,20 +122,23 @@ confidence는 0.0-1.0 사이의 값으로, isObjective는 객관식(single-choic
     console.log('OpenAI response received');
     
     const aiAnalysis = data.choices[0].message.content;
-    console.log('AI Analysis:', aiAnalysis);
+    console.log('AI Analysis (first 500 chars):', aiAnalysis.substring(0, 500));
 
-    // JSON 추출 시도
+    // JSON 추출 및 파싱
     let results: AnalysisResult[];
     try {
-      // JSON 블록 찾기
-      const jsonMatch = aiAnalysis.match(/\[[\s\S]*\]/);
-      if (jsonMatch) {
-        results = JSON.parse(jsonMatch[0]);
+      const parsed = JSON.parse(aiAnalysis);
+      
+      // response_format으로 받은 객체에서 results 배열 추출
+      if (parsed.results && Array.isArray(parsed.results)) {
+        results = parsed.results;
       } else {
-        throw new Error('No JSON array found in response');
+        console.error('Invalid response structure. Expected { results: [...] }');
+        throw new Error('Invalid response structure from AI');
       }
     } catch (parseError) {
       console.error('Failed to parse AI response:', parseError);
+      console.error('Raw response:', aiAnalysis);
       throw new Error('Invalid JSON response from AI');
     }
 
