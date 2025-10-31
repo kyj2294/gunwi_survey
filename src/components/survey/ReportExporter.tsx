@@ -41,21 +41,20 @@ export const ReportExporter = ({ questions, totalResponses, fileName }: ReportEx
             let width = 800;
             let height = 640;
             
-            if (chartType === 'horizontal-bar') {
+            if (chartType === 'vertical-bar') {
               width = 640;
               height = 800;
+            } else if (chartType === 'horizontal-bar') {
+              width = 800;
+              height = 640;
             }
-            // pie, donut, vertical-bar는 기본값 800x640 사용
+            // pie, donut은 기본값 800x640 사용
             
             const canvas = await html2canvas(chartImageElement, {
-              scale: 1.5,
+              scale: 2,
               backgroundColor: '#ffffff',
               logging: false,
               useCORS: true,
-              width: width,
-              height: height,
-              windowWidth: width,
-              windowHeight: height,
             });
             chartImages.push(canvas.toDataURL('image/png'));
           } catch (error) {
