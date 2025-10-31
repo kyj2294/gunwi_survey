@@ -237,7 +237,7 @@ const Index = () => {
                 </div>
               </CardContent>
             </Card>
-          </div> : <div className="space-y-8">
+          </div> : <div className="max-w-[800px] mx-auto space-y-8">
             <Card className="border-2 shadow-lg">
               <CardHeader>
                 <CardTitle className="text-2xl">분석 결과: {fileName}</CardTitle>
