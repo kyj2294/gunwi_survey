@@ -236,7 +236,7 @@ export const SurveyDashboard = ({ questions, totalResponses, fileName }: SurveyD
           <Card key={`${question.column}-${index}`} className="w-full">
             <CardHeader className="space-y-3">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-lg font-medium">
+                <CardTitle className="text-lg font-medium max-w-[550px]">
                   {index + 1}. {question.label}
                 </CardTitle>
                 <div className="flex items-center gap-2">
