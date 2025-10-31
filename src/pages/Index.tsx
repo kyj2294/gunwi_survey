@@ -52,7 +52,10 @@ const Index = () => {
               <div className="p-3 bg-primary rounded-xl shadow-lg">
                 <BarChart3 className="h-8 w-8 text-primary-foreground" />
               </div>
-              
+              <div>
+                <h1 className="text-3xl font-bold text-foreground">설문 분석 시스템</h1>
+                <p className="text-muted-foreground mt-1">AI 기반 자동 설문 분석</p>
+              </div>
             </div>
             {surveyData.length > 0 && <Button onClick={resetUpload} size="lg">
                 새 설문 업로드
