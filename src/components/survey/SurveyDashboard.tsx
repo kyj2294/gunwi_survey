@@ -237,7 +237,7 @@ export const SurveyDashboard = ({ questions, totalResponses, fileName }: SurveyD
             <CardHeader className="space-y-3">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-lg font-medium">
-                  {question.label}
+                  {index + 1}. {question.label}
                 </CardTitle>
                 <div className="flex items-center gap-2">
                   {getQuestionTypeIcon(question.type)}
