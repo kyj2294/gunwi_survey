@@ -6,7 +6,7 @@ import { analyzeQuestions, QuestionType } from "@/components/survey/QuestionAnal
 import { BarChart3, Brain, FileText, TrendingUp, Loader2, FileSpreadsheet } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import gunwiLogo from "@/assets/gunwi-emblem.png";
+import gunwiLogo from "@/assets/gunwi-brand-logo.jpg";
 type UploadType = "government" | "google" | null;
 const Index = () => {
   const [surveyData, setSurveyData] = useState<any[]>([]);
