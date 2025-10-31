@@ -23,6 +23,7 @@ export const SurveyDashboard = ({ questions, totalResponses, fileName }: SurveyD
   const [aiAnalysis, setAiAnalysis] = useState<{[key: string]: string}>({});
   const [loadingAnalysis, setLoadingAnalysis] = useState<{[key: string]: boolean}>({});
   const [openAnalysis, setOpenAnalysis] = useState<{[key: string]: boolean}>({});
+  const [typeOverrides, setTypeOverrides] = useState<{[key: string]: QuestionType['type']}>({});
   
   const questionTypeStats = {
     'single-choice': questions.filter(q => q.type === 'single-choice').length,
@@ -107,26 +108,32 @@ export const SurveyDashboard = ({ questions, totalResponses, fileName }: SurveyD
     }
   };
   
-  // 텍스트 문항(long-text, short-text)은 자동으로 AI 분석 시작
+  // 텍스트 문항(long-text, short-text)은 자동으로 AI 분석 시작 (수동 변경 포함)
   useEffect(() => {
     questions.forEach((question, index) => {
-      if ((question.type === 'long-text' || question.type === 'short-text') && question.data.length > 0) {
-        const key = `${question.column}-${index}`;
+      const key = `${question.column}-${index}`;
+      const effectiveType = typeOverrides[key] || question.type;
+      if ((effectiveType === 'long-text' || effectiveType === 'short-text') && question.data.length > 0) {
         if (!aiAnalysis[key] && !loadingAnalysis[key]) {
-          handleAiAnalysis(question, index);
+          handleAiAnalysis({ ...question, type: effectiveType, isObjective: ['single-choice','multiple-choice','scale'].includes(effectiveType) }, index);
         }
       }
     });
-  }, [questions]); // questions가 변경될 때만 실행
+  }, [questions, typeOverrides]);
 
-  const renderChart = (question: QuestionType) => {
-    const stats = getQuestionStats(question) as any;
+  const renderChart = (question: QuestionType, typeOverride?: QuestionType['type']) => {
+    const effectiveType = typeOverride || question.type;
+    const q: QuestionType = typeOverride
+      ? { ...question, type: effectiveType, isObjective: ['single-choice','multiple-choice','scale'].includes(effectiveType) }
+      : question;
 
-    switch (question.type) {
+    const stats = getQuestionStats(q) as any;
+
+    switch (q.type) {
       case 'single-choice':
         return (
           <SingleChoiceChart
-            title={question.label}
+            title={q.label}
             data={stats.distribution || []}
             total={stats.total || 0}
           />
@@ -134,7 +141,7 @@ export const SurveyDashboard = ({ questions, totalResponses, fileName }: SurveyD
       case 'multiple-choice':
         return (
           <MultipleChoiceChart
-            title={question.label}
+            title={q.label}
             data={stats.distribution || []}
             total={stats.total || 0}
           />
@@ -142,7 +149,7 @@ export const SurveyDashboard = ({ questions, totalResponses, fileName }: SurveyD
       case 'scale':
         return (
           <ScaleChart
-            title={question.label}
+            title={q.label}
             data={stats.distribution || []}
             total={stats.total || 0}
             average={stats.average || '0'}
@@ -151,18 +158,18 @@ export const SurveyDashboard = ({ questions, totalResponses, fileName }: SurveyD
       case 'short-text':
         return (
           <WordCloudChart
-            title={question.label}
+            title={q.label}
             data={stats.topWords || []}
             total={stats.total || 0}
             totalWords={stats.totalWords || 0}
-            originalData={question.data}
+            originalData={q.data}
           />
         );
       case 'long-text':
         return (
           <LongTextSummary
-            title={question.label}
-            data={question.data}
+            title={q.label}
+            data={q.data}
             total={stats.total || 0}
             averageLength={stats.averageLength || 0}
           />
@@ -240,18 +247,18 @@ export const SurveyDashboard = ({ questions, totalResponses, fileName }: SurveyD
                   {index + 1}. {question.label}
                 </CardTitle>
                 <div className="flex items-center gap-2">
-                  {getQuestionTypeIcon(question.type)}
+                  {getQuestionTypeIcon(typeOverrides[`${question.column}-${index}`] || question.type)}
                   <Badge 
-                    variant={question.isObjective ? "default" : "secondary"}
+                    variant={['single-choice','multiple-choice','scale'].includes((typeOverrides[`${question.column}-${index}`] || question.type)) ? "default" : "secondary"}
                     className="text-xs"
                   >
-                    {question.isObjective ? "객관식" : "주관식"}
+                    {['single-choice','multiple-choice','scale'].includes((typeOverrides[`${question.column}-${index}`] || question.type)) ? "객관식" : "주관식"}
                   </Badge>
                   <Badge 
                     variant="outline" 
                     className="text-xs"
                   >
-                    {getQuestionTypeLabel(question.type)}
+                    {getQuestionTypeLabel(typeOverrides[`${question.column}-${index}`] || question.type)}
                   </Badge>
                 </div>
               </div>
@@ -264,13 +271,52 @@ export const SurveyDashboard = ({ questions, totalResponses, fileName }: SurveyD
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
+              {(() => {
+                const key = `${question.column}-${index}`;
+                const override = typeOverrides[key];
+                const effectiveType = override || question.type;
+                return (
+                  <div className="flex flex-wrap items-center gap-2 pb-3 border-b">
+                    <span className="text-xs text-muted-foreground">문항 유형 수정:</span>
+                    <Button
+                      variant={effectiveType === 'short-text' ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => setTypeOverrides(prev => ({ ...prev, [key]: 'short-text' }))}
+                      className="h-7"
+                    >
+                      주관식 단답형
+                    </Button>
+                    <Button
+                      variant={effectiveType === 'long-text' ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => setTypeOverrides(prev => ({ ...prev, [key]: 'long-text' }))}
+                      className="h-7"
+                    >
+                      주관식 장문형
+                    </Button>
+                    {override && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setTypeOverrides(prev => { const n = { ...prev }; delete n[key]; return n; })}
+                        className="h-7"
+                      >
+                        원래대로
+                      </Button>
+                    )}
+                  </div>
+                );
+              })()}
               <div data-chart-container={`chart-${index}`}>
-                {renderChart(question)}
+                {renderChart(question, typeOverrides[`${question.column}-${index}`])}
               </div>
               
               {/* 단일선택 척도형 평균값 표시 */}
-              {question.type === 'single-choice' && (() => {
-                const stats = getQuestionStats(question) as any;
+              {(typeOverrides[`${question.column}-${index}`] || question.type) === 'single-choice' && (() => {
+                const effectiveQuestion = typeOverrides[`${question.column}-${index}`] 
+                  ? { ...question, type: typeOverrides[`${question.column}-${index}`] as QuestionType['type'] }
+                  : question;
+                const stats = getQuestionStats(effectiveQuestion) as any;
                 const isScaleIntent = question.classificationReason && 
                   (question.classificationReason.includes('척도') || 
                    question.classificationReason.includes('점수'));
@@ -294,7 +340,7 @@ export const SurveyDashboard = ({ questions, totalResponses, fileName }: SurveyD
                     <span className="text-base font-medium">AI 분석</span>
                   </div>
                   {/* 텍스트 문항이 아닌 경우에만 버튼 표시 */}
-                  {question.type !== 'long-text' && question.type !== 'short-text' && (
+                  {(typeOverrides[`${question.column}-${index}`] || question.type) !== 'long-text' && (typeOverrides[`${question.column}-${index}`] || question.type) !== 'short-text' && (
                     <Button
                       variant="outline"
                       size="sm"
