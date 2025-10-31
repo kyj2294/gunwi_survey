@@ -36,11 +36,26 @@ export const ReportExporter = ({ questions, totalResponses, fileName }: ReportEx
         
         if (chartImageElement) {
           try {
+            // 차트 타입에 따른 크기 설정
+            const chartType = chartImageElement.getAttribute('data-chart-type');
+            let width = 800;
+            let height = 640;
+            
+            if (chartType === 'horizontal-bar') {
+              width = 640;
+              height = 800;
+            }
+            // pie, donut, vertical-bar는 기본값 800x640 사용
+            
             const canvas = await html2canvas(chartImageElement, {
               scale: 1.5,
               backgroundColor: '#ffffff',
               logging: false,
               useCORS: true,
+              width: width,
+              height: height,
+              windowWidth: width,
+              windowHeight: height,
             });
             chartImages.push(canvas.toDataURL('image/png'));
           } catch (error) {
