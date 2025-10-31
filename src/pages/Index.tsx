@@ -176,7 +176,7 @@ const Index = () => {
                       <div className="p-4 bg-primary/10 rounded-2xl w-fit mx-auto mb-4 group-hover:bg-primary/20 transition-colors">
                         <FileText className="h-10 w-10 text-primary" />
                       </div>
-                      <h3 className="font-bold text-lg mb-3 text-foreground">보고서 다운로드</h3>
+                      <h3 className="font-bold text-lg mb-3 text-foreground">보고서<br/>다운로드</h3>
                       <p className="text-sm text-muted-foreground leading-relaxed">
                         분석 결과를 다양한 형식으로 다운로드
                       </p>
