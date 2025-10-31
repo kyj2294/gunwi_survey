@@ -37,7 +37,7 @@ export const ScaleChart = ({ title, data, total, average }: ScaleChartProps) => 
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="h-80 mb-6" data-chart-image="true" data-chart-type="vertical-bar">
+        <div className="h-80 mb-6" data-chart-image="true">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={data}

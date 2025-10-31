@@ -36,20 +36,6 @@ export const ReportExporter = ({ questions, totalResponses, fileName }: ReportEx
         
         if (chartImageElement) {
           try {
-            // 차트 타입에 따른 크기 설정
-            const chartType = chartImageElement.getAttribute('data-chart-type');
-            let width = 800;
-            let height = 640;
-            
-            if (chartType === 'vertical-bar') {
-              width = 640;
-              height = 800;
-            } else if (chartType === 'horizontal-bar') {
-              width = 800;
-              height = 640;
-            }
-            // pie, donut은 기본값 800x640 사용
-            
             const canvas = await html2canvas(chartImageElement, {
               scale: 2,
               backgroundColor: '#ffffff',
@@ -262,7 +248,7 @@ export const ReportExporter = ({ questions, totalResponses, fileName }: ReportEx
         // 차트 이미지 추가
         if (chartImages[index]) {
           html += `<div style="margin: 20px 0; text-align: center;">
-            <img src="${chartImages[index]}" alt="${question.label} 차트" style="max-width: 400px; width: 100%; border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);" />
+            <img src="${chartImages[index]}" alt="${question.label} 차트" style="max-width: 100%; border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);" />
           </div>`;
         }
 

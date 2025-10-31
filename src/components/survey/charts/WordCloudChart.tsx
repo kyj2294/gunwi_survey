@@ -73,7 +73,7 @@ export const WordCloudChart = ({ title, data, total, totalWords, originalData }:
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="min-h-96 p-8 bg-gradient-to-br from-muted/20 via-muted/10 to-background rounded-lg flex flex-wrap items-center justify-center gap-2 relative overflow-hidden" data-chart-image="true" data-chart-type="vertical-bar">
+        <div className="min-h-96 p-8 bg-gradient-to-br from-muted/20 via-muted/10 to-background rounded-lg flex flex-wrap items-center justify-center gap-2 relative overflow-hidden" data-chart-image="true">
           {/* 배경 장식 */}
           <div className="absolute inset-0 opacity-5">
             <div className="absolute top-4 left-4 w-32 h-32 border border-primary/20 rounded-full"></div>
