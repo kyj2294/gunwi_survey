@@ -61,6 +61,7 @@ export const SingleChoiceChart = ({ title, data, total }: SingleChoiceChartProps
                     cx="35%"
                     cy="50%"
                     labelLine={false}
+                    label={({ name, percentage }) => `${name} (${percentage}%)`}
                     outerRadius={100}
                     innerRadius={60}
                     fill="#8884d8"
@@ -97,6 +98,7 @@ export const SingleChoiceChart = ({ title, data, total }: SingleChoiceChartProps
                     cx="35%"
                     cy="50%"
                     labelLine={false}
+                    label={({ name, percentage }) => `${name} (${percentage}%)`}
                     outerRadius={120}
                     fill="#8884d8"
                     dataKey="value"
