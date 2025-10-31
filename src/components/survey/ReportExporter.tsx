@@ -37,7 +37,7 @@ export const ReportExporter = ({ questions, totalResponses, fileName }: ReportEx
         if (chartImageElement) {
           try {
             const canvas = await html2canvas(chartImageElement, {
-              scale: 2,
+              scale: 1.5,
               backgroundColor: '#ffffff',
               logging: false,
               useCORS: true,
@@ -248,7 +248,7 @@ export const ReportExporter = ({ questions, totalResponses, fileName }: ReportEx
         // 차트 이미지 추가
         if (chartImages[index]) {
           html += `<div style="margin: 20px 0; text-align: center;">
-            <img src="${chartImages[index]}" alt="${question.label} 차트" style="max-width: 100%; border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);" />
+            <img src="${chartImages[index]}" alt="${question.label} 차트" style="max-width: 700px; width: 100%; border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);" />
           </div>`;
         }
 
