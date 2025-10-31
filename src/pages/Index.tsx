@@ -158,7 +158,7 @@ const Index = () => {
                       <div className="p-4 bg-primary/10 rounded-2xl w-fit mx-auto mb-4 group-hover:bg-primary/20 transition-colors">
                         <TrendingUp className="h-10 w-10 text-primary" />
                       </div>
-                      <h3 className="font-bold text-lg mb-3 text-foreground">다양한 시각화</h3>
+                      <h3 className="font-bold text-lg mb-3 text-foreground">다양한<br/>시각화</h3>
                       <p className="text-sm text-muted-foreground leading-relaxed">
                         파이차트, 막대차트, 워드클라우드 등 최적화된 차트
                       </p>
