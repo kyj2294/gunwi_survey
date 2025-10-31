@@ -142,30 +142,70 @@ const getKoreanAwareLength = (text: string): number => {
   return length;
 };
 
+// 응답 품질 평가 헬퍼 함수들
+const getMeaningfulResponseRate = (values: any[]): number => {
+  const meaninglessPatterns = ['없음', '없다', '없어요', '없습니다', '모름', '모르겠음', 'x', 'X', '-', '.', ''];
+  const meaningful = values.filter(val => {
+    const str = String(val).trim().toLowerCase();
+    if (!str || str.length <= 1) return false;
+    return !meaninglessPatterns.some(pattern => str === pattern.toLowerCase() || str.startsWith(pattern.toLowerCase()));
+  });
+  return meaningful.length / values.length;
+};
+
+const getNumericValidityRate = (values: any[]): number => {
+  const numeric = values.filter(val => {
+    const num = Number(val);
+    return !isNaN(num) && isFinite(num);
+  });
+  return numeric.length / values.length;
+};
+
 // 향상된 문항 분류 함수
 const classifyQuestion = (values: any[], uniqueValues: Set<any>, avgLength: number, uniqueRatio: number) => {
   // 1. 장문형 텍스트 (평균 길이 > 100자 또는 한국어 기준 50자)
   if (avgLength > 100 || (avgLength > 50 && hasKoreanText(values))) {
+    const responseRate = getMeaningfulResponseRate(values);
+    let baseConfidence = avgLength > 150 ? 0.95 : 0.8;
+    
+    // 응답률에 따른 신뢰도 조정
+    if (responseRate < 0.5) {
+      baseConfidence = Math.max(0.5, baseConfidence - 0.2);
+    } else if (responseRate < 0.8) {
+      baseConfidence = Math.max(0.6, baseConfidence - 0.1);
+    }
+    
     return {
       type: 'long-text' as const,
-      reason: `평균 글자 수 ${Math.round(avgLength)}자로 장문형 응답으로 판단`,
-      confidence: avgLength > 150 ? 0.95 : 0.8
+      reason: `평균 글자 수 ${Math.round(avgLength)}자, 유효 응답률 ${(responseRate * 100).toFixed(1)}%로 장문형으로 판단`,
+      confidence: baseConfidence
     };
   }
 
   // 2. 척도형 문항 검사 (개선된 로직)
   const scaleResult = isEnhancedScaleQuestion(values);
   if (scaleResult.isScale) {
+    const numericRate = getNumericValidityRate(values);
+    let confidence = scaleResult.confidence;
+    
+    // 숫자 유효성에 따른 신뢰도 조정
+    if (numericRate < 0.7) {
+      confidence = Math.max(0.5, confidence - 0.15);
+    } else if (numericRate < 0.9) {
+      confidence = Math.max(0.6, confidence - 0.1);
+    }
+    
     return {
       type: 'scale' as const,
-      reason: scaleResult.reason,
-      confidence: scaleResult.confidence
+      reason: `${scaleResult.reason}, 숫자 유효율 ${(numericRate * 100).toFixed(1)}%`,
+      confidence
     };
   }
 
   // 3. 다중선택 문항 검사 (개선된 구분자)
   const multipleResult = hasEnhancedMultipleChoices(values);
   if (multipleResult.hasMultiple) {
+    // 다중선택 신뢰도는 이미 hasEnhancedMultipleChoices에서 계산됨
     return {
       type: 'multiple-choice' as const,
       reason: multipleResult.reason,
@@ -175,19 +215,39 @@ const classifyQuestion = (values: any[], uniqueValues: Set<any>, avgLength: numb
 
   // 4. 단답형 vs 객관식 구분 (개선된 로직)
   if (uniqueRatio > 0.7 && avgLength > 3) {
+    const responseRate = getMeaningfulResponseRate(values);
     const koreanTextRatio = values.filter(val => hasKoreanText([val])).length / values.length;
+    let baseConfidence = koreanTextRatio > 0.5 ? 0.85 : 0.7;
+    
+    // 응답률에 따른 신뢰도 조정
+    if (responseRate < 0.5) {
+      baseConfidence = Math.max(0.5, baseConfidence - 0.15);
+    } else if (responseRate < 0.8) {
+      baseConfidence = Math.max(0.6, baseConfidence - 0.1);
+    }
+    
     return {
       type: 'short-text' as const,
-      reason: `고유값 비율 ${(uniqueRatio * 100).toFixed(1)}%, 평균 ${Math.round(avgLength)}자로 단답형으로 판단`,
-      confidence: koreanTextRatio > 0.5 ? 0.85 : 0.7
+      reason: `고유값 비율 ${(uniqueRatio * 100).toFixed(1)}%, 평균 ${Math.round(avgLength)}자, 유효 응답률 ${(responseRate * 100).toFixed(1)}%로 단답형으로 판단`,
+      confidence: baseConfidence
     };
   }
 
   // 5. 단일선택 (객관식)
+  const responseRate = getMeaningfulResponseRate(values);
+  let baseConfidence = uniqueRatio < 0.3 ? 0.9 : 0.7;
+  
+  // 응답률에 따른 신뢰도 조정
+  if (responseRate < 0.5) {
+    baseConfidence = Math.max(0.5, baseConfidence - 0.15);
+  } else if (responseRate < 0.8) {
+    baseConfidence = Math.max(0.6, baseConfidence - 0.1);
+  }
+  
   return {
     type: 'single-choice' as const,
-    reason: `${uniqueValues.size}개의 선택지, 고유값 비율 ${(uniqueRatio * 100).toFixed(1)}%로 객관식으로 판단`,
-    confidence: uniqueRatio < 0.3 ? 0.9 : 0.7
+    reason: `${uniqueValues.size}개 선택지, 고유값 비율 ${(uniqueRatio * 100).toFixed(1)}%, 유효 응답률 ${(responseRate * 100).toFixed(1)}%로 객관식으로 판단`,
+    confidence: baseConfidence
   };
 };
 
