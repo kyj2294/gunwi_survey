@@ -112,8 +112,8 @@ const Index = () => {
                   <Card className="cursor-pointer transition-all hover:shadow-xl hover:-translate-y-1 border-2 hover:border-primary group relative overflow-hidden" onClick={() => setUploadType("google")}>
                     <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
                     <CardHeader className="relative">
-                      <div className="mx-auto mb-6 p-5 bg-primary/10 rounded-2xl w-fit group-hover:bg-primary/20 group-hover:scale-110 transition-all">
-                        <FileSpreadsheet className="h-14 w-14 text-primary" />
+                      <div className="mx-auto mb-6 p-5 bg-white rounded-2xl w-fit group-hover:scale-110 transition-all shadow-md">
+                        <img src={gunwiLogo} alt="군위군 로고" className="h-14 w-14 object-contain" />
                       </div>
                       <CardTitle className="text-center text-2xl mb-2">구글 설문조사</CardTitle>
                       <CardDescription className="text-center text-base">
