@@ -3,11 +3,9 @@ import { FileUpload } from "@/components/survey/FileUpload";
 import { GovernmentSurveyUpload } from "@/components/survey/GovernmentSurveyUpload";
 import { SurveyDashboard } from "@/components/survey/SurveyDashboard";
 import { analyzeQuestions, QuestionType } from "@/components/survey/QuestionAnalyzer";
-import { BarChart3, Brain, FileText, TrendingUp, Loader2, FileSpreadsheet } from "lucide-react";
+import { BarChart3, Brain, FileText, TrendingUp, Loader2, Building2, FileSpreadsheet } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import gunwiLogo from "@/assets/gunwi-brand-logo.jpg";
-import googleLogo from "@/assets/google-logo.png";
 type UploadType = "government" | "google" | null;
 const Index = () => {
   const [surveyData, setSurveyData] = useState<any[]>([]);
@@ -54,10 +52,7 @@ const Index = () => {
               <div className="p-3 bg-primary rounded-xl shadow-lg">
                 <BarChart3 className="h-8 w-8 text-primary-foreground" />
               </div>
-              <div>
-                <h1 className="text-4xl font-bold text-foreground tracking-tight">군위군 설문조사 분석</h1>
-                <p className="text-muted-foreground mt-1">AI 기반 자동 분석 및 시각화 플랫폼</p>
-              </div>
+              
             </div>
             {surveyData.length > 0 && <Button onClick={resetUpload} size="lg">
                 새 설문 업로드
@@ -85,8 +80,8 @@ const Index = () => {
                   <Card className="cursor-pointer transition-all hover:shadow-xl hover:-translate-y-1 border-2 hover:border-primary group relative overflow-hidden" onClick={() => setUploadType("government")}>
                     <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
                     <CardHeader className="relative">
-                      <div className="mx-auto mb-6 p-5 bg-white rounded-2xl w-fit group-hover:scale-110 transition-all shadow-md">
-                        <img src={gunwiLogo} alt="군위군 로고" className="h-14 w-14 object-contain" />
+                      <div className="mx-auto mb-6 p-5 bg-primary/10 rounded-2xl w-fit group-hover:bg-primary/20 group-hover:scale-110 transition-all">
+                        <Building2 className="h-14 w-14 text-primary" />
                       </div>
                       <CardTitle className="text-center text-2xl mb-2">홈페이지 설문조사</CardTitle>
                       <CardDescription className="text-center text-base">
@@ -113,8 +108,8 @@ const Index = () => {
                   <Card className="cursor-pointer transition-all hover:shadow-xl hover:-translate-y-1 border-2 hover:border-primary group relative overflow-hidden" onClick={() => setUploadType("google")}>
                     <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
                     <CardHeader className="relative">
-                      <div className="mx-auto mb-6 p-5 bg-white rounded-2xl w-fit group-hover:scale-110 transition-all shadow-md">
-                        <img src={googleLogo} alt="구글 로고" className="h-14 w-14 object-contain" />
+                      <div className="mx-auto mb-6 p-5 bg-primary/10 rounded-2xl w-fit group-hover:bg-primary/20 group-hover:scale-110 transition-all">
+                        <FileSpreadsheet className="h-14 w-14 text-primary" />
                       </div>
                       <CardTitle className="text-center text-2xl mb-2">구글 설문조사</CardTitle>
                       <CardDescription className="text-center text-base">
