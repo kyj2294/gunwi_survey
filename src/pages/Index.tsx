@@ -48,7 +48,7 @@ const Index = () => {
   return <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="bg-card border-b">
-        <div className="container mx-auto px-6 py-8">
+        <div className="max-w-[800px] mx-auto px-6 py-8">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <div className="p-3 bg-primary rounded-xl shadow-lg">
@@ -67,10 +67,10 @@ const Index = () => {
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto px-6 py-12">
-        {surveyData.length === 0 ? <div className="max-w-6xl mx-auto space-y-12">
+      <main className="max-w-[800px] mx-auto px-6 py-12">
+        {surveyData.length === 0 ? <div className="space-y-12">
             {uploadType === null ? <>
-                <div className="text-center space-y-4 max-w-3xl mx-auto">
+                <div className="text-center space-y-4">
                   <div className="inline-block px-4 py-2 bg-primary/10 text-primary rounded-full text-sm font-medium mb-2">
                     Step 1
                   </div>
@@ -194,7 +194,7 @@ const Index = () => {
                 </Button>
                 <FileUpload onFileUpload={handleFileUpload} />
               </div>}
-          </div> : isAnalyzing ? <div className="max-w-3xl mx-auto">
+          </div> : isAnalyzing ? <div>
             <Card className="border-2 border-primary/20 shadow-xl">
               <CardHeader className="text-center pb-6">
                 <div className="mx-auto mb-6 p-5 bg-primary rounded-2xl w-fit shadow-lg">
