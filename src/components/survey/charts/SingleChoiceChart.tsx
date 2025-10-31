@@ -78,10 +78,10 @@ export const SingleChoiceChart = ({ title, data, total }: SingleChoiceChartProps
                     align="right"
                     iconType="circle"
                   />
-                  <text x="31.5%" y="48%" textAnchor="middle" dominantBaseline="middle" className="fill-foreground text-2xl font-bold">
+                  <text x="35%" y="47%" textAnchor="middle" dominantBaseline="middle" className="fill-foreground text-2xl font-bold">
                     {total}
                   </text>
-                  <text x="31.5%" y="52%" textAnchor="middle" dominantBaseline="middle" className="fill-muted-foreground text-sm">
+                  <text x="35%" y="53%" textAnchor="middle" dominantBaseline="middle" className="fill-muted-foreground text-sm">
                     총 응답
                   </text>
                 </PieChart>
