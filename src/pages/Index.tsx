@@ -3,9 +3,11 @@ import { FileUpload } from "@/components/survey/FileUpload";
 import { GovernmentSurveyUpload } from "@/components/survey/GovernmentSurveyUpload";
 import { SurveyDashboard } from "@/components/survey/SurveyDashboard";
 import { analyzeQuestions, QuestionType } from "@/components/survey/QuestionAnalyzer";
-import { BarChart3, Brain, FileText, TrendingUp, Loader2, Building2, FileSpreadsheet } from "lucide-react";
+import { BarChart3, Brain, FileText, TrendingUp, Loader2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import gunwiBrandLogo from "@/assets/gunwi-brand-logo2.jpg";
+import googleLogo from "@/assets/google-logo2.png";
 type UploadType = "government" | "google" | null;
 const Index = () => {
   const [surveyData, setSurveyData] = useState<any[]>([]);
@@ -84,7 +86,7 @@ const Index = () => {
                     <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
                     <CardHeader className="relative">
                       <div className="mx-auto mb-6 p-5 bg-primary/10 rounded-2xl w-fit group-hover:bg-primary/20 group-hover:scale-110 transition-all">
-                        <Building2 className="h-14 w-14 text-primary" />
+                        <img src={gunwiBrandLogo} alt="군위군 브랜드 로고" className="h-14 w-auto object-contain" />
                       </div>
                       <CardTitle className="text-center text-2xl mb-2">홈페이지 설문조사</CardTitle>
                       <CardDescription className="text-center text-base">
@@ -112,7 +114,7 @@ const Index = () => {
                     <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
                     <CardHeader className="relative">
                       <div className="mx-auto mb-6 p-5 bg-primary/10 rounded-2xl w-fit group-hover:bg-primary/20 group-hover:scale-110 transition-all">
-                        <FileSpreadsheet className="h-14 w-14 text-primary" />
+                        <img src={googleLogo} alt="구글 로고" className="h-14 w-auto object-contain" />
                       </div>
                       <CardTitle className="text-center text-2xl mb-2">구글 설문조사</CardTitle>
                       <CardDescription className="text-center text-base">
