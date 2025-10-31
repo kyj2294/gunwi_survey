@@ -7,6 +7,7 @@ import { BarChart3, Brain, FileText, TrendingUp, Loader2, FileSpreadsheet } from
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import gunwiLogo from "@/assets/gunwi-brand-logo.jpg";
+import googleLogo from "@/assets/google-logo.png";
 type UploadType = "government" | "google" | null;
 const Index = () => {
   const [surveyData, setSurveyData] = useState<any[]>([]);
@@ -113,7 +114,7 @@ const Index = () => {
                     <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
                     <CardHeader className="relative">
                       <div className="mx-auto mb-6 p-5 bg-white rounded-2xl w-fit group-hover:scale-110 transition-all shadow-md">
-                        <img src={gunwiLogo} alt="군위군 로고" className="h-14 w-14 object-contain" />
+                        <img src={googleLogo} alt="구글 로고" className="h-14 w-14 object-contain" />
                       </div>
                       <CardTitle className="text-center text-2xl mb-2">구글 설문조사</CardTitle>
                       <CardDescription className="text-center text-base">
