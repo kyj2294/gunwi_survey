@@ -169,37 +169,45 @@ ${columns.map(col => `
 
 confidence는 0.0-1.0 사이의 값으로, isObjective는 객관식(single-choice, multiple-choice, scale)일 때 true입니다.`;
 
-    console.log('Sending request to OpenAI...');
+    console.log('Sending request to Lovable AI...');
     
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+    const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${openAIApiKey}`,
+        'Authorization': `Bearer ${lovableApiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4o-mini',
+        model: 'google/gemini-2.5-flash',
         messages: [
           { 
             role: 'system', 
-            content: '당신은 설문조사 데이터 분석 전문가입니다. 컬럼명과 데이터를 분석해서 문항 유형을 정확히 분류해주세요. 응답은 반드시 순수 JSON 배열 형식만 반환하고, 추가 설명이나 마크다운 코드 블록은 사용하지 마세요.' 
+            content: '당신은 설문조사 데이터 분석 전문가입니다. 컬럼명과 데이터를 분석해서 문항 유형을 정확히 분류해주세요. 응답은 반드시 다음과 같은 JSON 형식으로만 반환하세요: {"results":[{"column":"컬럼명","type":"분류타입","reason":"이유","confidence":0.8,"isObjective":true}]}' 
           },
           { role: 'user', content: prompt }
         ],
-        response_format: { type: "json_object" },
-        temperature: 0.3,
         max_tokens: 2000,
       }),
     });
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('OpenAI API error:', response.status, errorText);
-      throw new Error(`OpenAI API error: ${response.status}`);
+      console.error('Lovable AI error:', response.status, errorText);
+      
+      // 429 또는 402 에러 시 폴백 사용
+      if (response.status === 429 || response.status === 402) {
+        console.warn('Rate limit or payment error. Using fallback classification.');
+        const results = classifyColumnsFallback(columns);
+        return new Response(JSON.stringify({ results }), {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      
+      throw new Error(`Lovable AI error: ${response.status}`);
     }
 
     const data = await response.json();
-    console.log('OpenAI response received');
+    console.log('Lovable AI response received');
     
     const aiAnalysis = data.choices[0].message.content;
     console.log('AI Analysis (first 500 chars):', aiAnalysis.substring(0, 500));
@@ -207,7 +215,15 @@ confidence는 0.0-1.0 사이의 값으로, isObjective는 객관식(single-choic
     // JSON 추출 및 파싱
     let results: AnalysisResult[];
     try {
-      const parsed = JSON.parse(aiAnalysis);
+      // 마크다운 코드 블록 제거
+      let jsonStr = aiAnalysis.trim();
+      if (jsonStr.startsWith('```json')) {
+        jsonStr = jsonStr.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+      } else if (jsonStr.startsWith('```')) {
+        jsonStr = jsonStr.replace(/^```\s*/, '').replace(/\s*```$/, '');
+      }
+      
+      const parsed = JSON.parse(jsonStr);
       
       // response_format으로 받은 객체에서 results 배열 추출
       if (parsed.results && Array.isArray(parsed.results)) {
@@ -219,7 +235,9 @@ confidence는 0.0-1.0 사이의 값으로, isObjective는 객관식(single-choic
     } catch (parseError) {
       console.error('Failed to parse AI response:', parseError);
       console.error('Raw response:', aiAnalysis);
-      throw new Error('Invalid JSON response from AI');
+      // AI 파싱 실패 시 폴백 사용
+      console.warn('Using fallback classification due to parsing error');
+      results = classifyColumnsFallback(columns);
     }
 
     // 결과 검증
