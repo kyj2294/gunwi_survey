@@ -17,9 +17,10 @@ interface ReportExporterProps {
   questions: QuestionType[];
   totalResponses: number;
   fileName: string;
+  aiAnalysis?: {[key: string]: string};
 }
 
-export const ReportExporter = ({ questions, totalResponses, fileName }: ReportExporterProps) => {
+export const ReportExporter = ({ questions, totalResponses, fileName, aiAnalysis = {} }: ReportExporterProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isCapturing, setIsCapturing] = useState(false);
   const { toast } = useToast();
@@ -130,6 +131,13 @@ export const ReportExporter = ({ questions, totalResponses, fileName }: ReportEx
             markdown += `${i + 1}. ${value}\n`;
           });
           markdown += `\n`;
+        }
+
+        // AI 분석 추가
+        const aiKey = `${question.column}-${index}`;
+        if (aiAnalysis[aiKey]) {
+          markdown += `#### AI 분석 결과\n\n`;
+          markdown += `${aiAnalysis[aiKey]}\n\n`;
         }
 
         markdown += `---\n\n`;
@@ -271,6 +279,15 @@ export const ReportExporter = ({ questions, totalResponses, fileName }: ReportEx
           uniqueSamples.forEach((value, i) => {
             html += `<div>${i + 1}. ${value}</div>`;
           });
+          html += `</div>`;
+        }
+
+        // AI 분석 추가
+        const aiKey = `${question.column}-${index}`;
+        if (aiAnalysis[aiKey]) {
+          html += `<h4>AI 분석 결과</h4>`;
+          html += `<div style="background-color: #f0f7ff; border-left: 4px solid #667eea; padding: 20px; margin: 20px 0; border-radius: 8px;">`;
+          html += `<p style="line-height: 1.6; white-space: pre-wrap;">${aiAnalysis[aiKey]}</p>`;
           html += `</div>`;
         }
 

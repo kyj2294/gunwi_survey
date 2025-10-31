@@ -176,7 +176,7 @@ export const SurveyDashboard = ({ questions, totalResponses, fileName }: SurveyD
     <div className="max-w-[800px] mx-auto space-y-8">
       {/* Report Export Button */}
       <div className="flex justify-end">
-        <ReportExporter questions={questions} totalResponses={totalResponses} fileName={fileName} />
+        <ReportExporter questions={questions} totalResponses={totalResponses} fileName={fileName} aiAnalysis={aiAnalysis} />
       </div>
 
       {/* Overview Cards */}
