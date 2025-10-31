@@ -53,15 +53,14 @@ export const SingleChoiceChart = ({ title, data, total }: SingleChoiceChartProps
           </TabsList>
           
           <TabsContent value="donut" className="space-y-4">
-            <div className="h-80" data-chart-image="true">
+            <div className="h-80" data-chart-image="true" data-chart-type="donut">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
                     data={data}
-                    cx="50%"
+                    cx="35%"
                     cy="50%"
                     labelLine={false}
-                    label={({ name, percentage }) => `${name} (${percentage}%)`}
                     outerRadius={100}
                     innerRadius={60}
                     fill="#8884d8"
@@ -72,10 +71,16 @@ export const SingleChoiceChart = ({ title, data, total }: SingleChoiceChartProps
                     ))}
                   </Pie>
                   <Tooltip content={<CustomTooltip />} />
-                  <text x="50%" y="50%" textAnchor="middle" dominantBaseline="middle" className="fill-foreground text-2xl font-bold">
+                  <Legend 
+                    layout="vertical" 
+                    verticalAlign="middle" 
+                    align="right"
+                    iconType="circle"
+                  />
+                  <text x="35%" y="50%" textAnchor="middle" dominantBaseline="middle" className="fill-foreground text-2xl font-bold">
                     {total}
                   </text>
-                  <text x="50%" y="50%" dy="20" textAnchor="middle" dominantBaseline="middle" className="fill-muted-foreground text-sm">
+                  <text x="35%" y="50%" dy="20" textAnchor="middle" dominantBaseline="middle" className="fill-muted-foreground text-sm">
                     총 응답
                   </text>
                 </PieChart>
@@ -84,15 +89,14 @@ export const SingleChoiceChart = ({ title, data, total }: SingleChoiceChartProps
           </TabsContent>
 
           <TabsContent value="pie" className="space-y-4">
-            <div className="h-80" data-chart-image="true">
+            <div className="h-80" data-chart-image="true" data-chart-type="pie">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
                     data={data}
-                    cx="50%"
+                    cx="35%"
                     cy="50%"
                     labelLine={false}
-                    label={({ name, percentage }) => `${name} (${percentage}%)`}
                     outerRadius={120}
                     fill="#8884d8"
                     dataKey="value"
@@ -102,14 +106,19 @@ export const SingleChoiceChart = ({ title, data, total }: SingleChoiceChartProps
                     ))}
                   </Pie>
                   <Tooltip content={<CustomTooltip />} />
-                  <Legend />
+                  <Legend 
+                    layout="vertical" 
+                    verticalAlign="middle" 
+                    align="right"
+                    iconType="circle"
+                  />
                 </PieChart>
               </ResponsiveContainer>
             </div>
           </TabsContent>
           
           <TabsContent value="bar" className="space-y-4">
-            <div className="h-80" data-chart-image="true">
+            <div className="h-80" data-chart-image="true" data-chart-type="vertical-bar">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={data}
@@ -133,7 +142,7 @@ export const SingleChoiceChart = ({ title, data, total }: SingleChoiceChartProps
           </TabsContent>
 
           <TabsContent value="horizontal" className="space-y-4">
-            <div className="h-96" data-chart-image="true">
+            <div className="h-96" data-chart-image="true" data-chart-type="horizontal-bar">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={data}
