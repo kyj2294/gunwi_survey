@@ -155,13 +155,19 @@ export const GovernmentSurveyUpload = ({ onUploadComplete }: GovernmentSurveyUpl
               }
               // 3순위: 서술형/주관식 문항 감지
               else {
-                const openEndedKeywords = ['추가로', '기타', '의견', '제안', '바라는', '말씀', '생각', '자유롭게', '서술'];
+                const openEndedKeywords = ['추가로', '기타', '의견', '제안', '바라는', '말씀', '생각', '자유롭게', '서술', '사유', '이유', '어떤', '무엇'];
                 const isOpenEnded = openEndedKeywords.some(keyword => questionText.includes(keyword));
                 
                 // 선택지가 없거나 매우 적으면 주관식으로 판단
                 const hasVeryFewOptions = options.length === 0 || (options.length === 1 && options[0].label === '');
                 
-                if (isOpenEnded || hasVeryFewOptions) {
+                // 선택지가 모두 고유한 텍스트 응답인지 확인 (같은 답변이 반복되지 않음)
+                const uniqueOptionsRatio = options.length > 0 
+                  ? new Set(options.map(o => o.label)).size / options.length 
+                  : 0;
+                const isUniqueTextResponses = uniqueOptionsRatio > 0.8 && options.length > 3;
+                
+                if (isOpenEnded || hasVeryFewOptions || isUniqueTextResponses) {
                   // 평균 응답 길이로 long-text vs short-text 구분
                   const avgResponseLength = options.length > 0 
                     ? options.reduce((sum, opt) => sum + opt.label.length, 0) / options.length
