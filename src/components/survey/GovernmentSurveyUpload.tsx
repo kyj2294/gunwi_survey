@@ -108,11 +108,52 @@ export const GovernmentSurveyUpload = ({ onUploadComplete }: GovernmentSurveyUpl
               // 문항 유형 결정
               let questionType: QuestionType['type'] = 'single-choice';
               
-              // 1순위: 중복 선택 가능 문항 감지
-              if (questionText.includes('중복') || questionText.includes('복수')) {
+              // 1순위: 척도형 문항 감지 (숫자로만 구성된 연속된 선택지)
+              const isScaleQuestion = (() => {
+                if (options.length < 3) return false;
+                
+                // 모든 선택지가 숫자인지 확인
+                const numericOptions = options.filter(opt => {
+                  const trimmed = opt.label.trim();
+                  return /^\d+$/.test(trimmed) || /^[\d.]+점?$/.test(trimmed);
+                });
+                
+                if (numericOptions.length < options.length * 0.8) return false;
+                
+                // 숫자 추출 및 정렬
+                const numbers = numericOptions
+                  .map(opt => parseInt(opt.label.replace(/[^\d]/g, '')))
+                  .filter(num => !isNaN(num))
+                  .sort((a, b) => a - b);
+                
+                if (numbers.length < 3) return false;
+                
+                const min = numbers[0];
+                const max = numbers[numbers.length - 1];
+                const range = max - min;
+                
+                // 척도 범위 확인 (2-10 사이)
+                if (range < 2 || range > 10) return false;
+                
+                // 연속된 숫자 패턴 확인
+                let consecutiveCount = 1;
+                for (let i = 1; i < numbers.length; i++) {
+                  if (numbers[i] === numbers[i-1] + 1) {
+                    consecutiveCount++;
+                  }
+                }
+                
+                return consecutiveCount >= 3;
+              })();
+              
+              if (isScaleQuestion) {
+                questionType = 'scale';
+              }
+              // 2순위: 중복 선택 가능 문항 감지
+              else if (questionText.includes('중복') || questionText.includes('복수')) {
                 questionType = 'multiple-choice';
               }
-              // 2순위: 서술형/주관식 문항 감지
+              // 3순위: 서술형/주관식 문항 감지
               else {
                 const openEndedKeywords = ['추가로', '기타', '의견', '제안', '바라는', '말씀', '생각', '자유롭게', '서술'];
                 const isOpenEnded = openEndedKeywords.some(keyword => questionText.includes(keyword));
