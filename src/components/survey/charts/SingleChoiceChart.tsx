@@ -78,12 +78,6 @@ export const SingleChoiceChart = ({ title, data, total }: SingleChoiceChartProps
                     align="right"
                     iconType="circle"
                   />
-                  <text x="35%" y="47%" textAnchor="middle" dominantBaseline="middle" className="fill-foreground text-2xl font-bold">
-                    {total}
-                  </text>
-                  <text x="35%" y="53%" textAnchor="middle" dominantBaseline="middle" className="fill-muted-foreground text-sm">
-                    총 응답
-                  </text>
                 </PieChart>
               </ResponsiveContainer>
             </div>
