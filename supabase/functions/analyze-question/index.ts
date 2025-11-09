@@ -63,7 +63,15 @@ serve(async (req) => {
 이 단답형 문항의 응답을 분석해주세요. 주요 키워드의 의미, 응답 경향, 특징적인 패턴을 200-400자로 설명해주세요.`;
 
         case 'long-text':
-          const sampleResponses = questionData.slice(0, 3).filter((response: any) => response && response.trim()).join(' / ');
+          const sampleResponses = questionData
+            .slice(0, 3)
+            .filter((response: any) => {
+              if (!response) return false;
+              const str = String(response);
+              return str.trim().length > 0;
+            })
+            .map((response: any) => String(response).trim())
+            .join(' / ');
           return baseInfo + `평균 응답 길이: ${stats.averageLength || 0}자
 응답 예시: ${sampleResponses}
 
