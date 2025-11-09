@@ -271,12 +271,38 @@ export const SurveyDashboard = ({ questions, totalResponses, fileName }: SurveyD
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
+              <div data-chart-container={`chart-${index}`}>
+                {renderChart(question, typeOverrides[`${question.column}-${index}`])}
+              </div>
+              
+              {/* 단일선택 척도형 평균값 표시 */}
+              {(typeOverrides[`${question.column}-${index}`] || question.type) === 'single-choice' && (() => {
+                const effectiveQuestion = typeOverrides[`${question.column}-${index}`] 
+                  ? { ...question, type: typeOverrides[`${question.column}-${index}`] as QuestionType['type'] }
+                  : question;
+                const stats = getQuestionStats(effectiveQuestion) as any;
+                const isScaleIntent = question.classificationReason && 
+                  (question.classificationReason.includes('척도') || 
+                   question.classificationReason.includes('점수'));
+                
+                return isScaleIntent && stats.average ? (
+                  <div className="flex items-center justify-center p-4 bg-muted rounded-md">
+                    <div className="text-center">
+                      <p className="text-sm text-muted-foreground mb-1">전체 평균</p>
+                      <p className="text-3xl font-bold text-primary">{stats.average}</p>
+                      <p className="text-xs text-muted-foreground mt-1">/ {Math.max(...question.data.filter(v => !isNaN(Number(v))).map(v => Number(v)))}</p>
+                    </div>
+                  </div>
+                ) : null;
+              })()}
+              
+              {/* 문항 유형 수정 버튼 */}
               {(() => {
                 const key = `${question.column}-${index}`;
                 const override = typeOverrides[key];
                 const effectiveType = override || question.type;
                 return (
-                  <div className="flex flex-wrap items-center gap-2 pb-3 border-b">
+                  <div className="flex flex-wrap items-center gap-2 py-3 border-t">
                     <span className="text-xs text-muted-foreground">문항 유형 수정:</span>
                     <Button
                       variant={effectiveType === 'short-text' ? 'default' : 'outline'}
@@ -306,30 +332,6 @@ export const SurveyDashboard = ({ questions, totalResponses, fileName }: SurveyD
                     )}
                   </div>
                 );
-              })()}
-              <div data-chart-container={`chart-${index}`}>
-                {renderChart(question, typeOverrides[`${question.column}-${index}`])}
-              </div>
-              
-              {/* 단일선택 척도형 평균값 표시 */}
-              {(typeOverrides[`${question.column}-${index}`] || question.type) === 'single-choice' && (() => {
-                const effectiveQuestion = typeOverrides[`${question.column}-${index}`] 
-                  ? { ...question, type: typeOverrides[`${question.column}-${index}`] as QuestionType['type'] }
-                  : question;
-                const stats = getQuestionStats(effectiveQuestion) as any;
-                const isScaleIntent = question.classificationReason && 
-                  (question.classificationReason.includes('척도') || 
-                   question.classificationReason.includes('점수'));
-                
-                return isScaleIntent && stats.average ? (
-                  <div className="flex items-center justify-center p-4 bg-muted rounded-md">
-                    <div className="text-center">
-                      <p className="text-sm text-muted-foreground mb-1">전체 평균</p>
-                      <p className="text-3xl font-bold text-primary">{stats.average}</p>
-                      <p className="text-xs text-muted-foreground mt-1">/ {Math.max(...question.data.filter(v => !isNaN(Number(v))).map(v => Number(v)))}</p>
-                    </div>
-                  </div>
-                ) : null;
               })()}
               
               {/* AI 분석 섹션 */}
