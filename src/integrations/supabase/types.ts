@@ -65,6 +65,33 @@ export type Database = {
         }
         Relationships: []
       }
+      chat_messages: {
+        Row: {
+          content: string
+          created_at: string | null
+          id: string
+          metadata: Json | null
+          role: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string | null
+          id?: string
+          metadata?: Json | null
+          role: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string | null
+          id?: string
+          metadata?: Json | null
+          role?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       contacts: {
         Row: {
           address: string | null
@@ -113,28 +140,7 @@ export type Database = {
         }
         Relationships: []
       }
-      documents: {
-        Row: {
-          content: string | null
-          embedding: string | null
-          id: number
-          metadata: Json | null
-        }
-        Insert: {
-          content?: string | null
-          embedding?: string | null
-          id?: number
-          metadata?: Json | null
-        }
-        Update: {
-          content?: string | null
-          embedding?: string | null
-          id?: number
-          metadata?: Json | null
-        }
-        Relationships: []
-      }
-      documents_: {
+      documents_a: {
         Row: {
           content: string | null
           embedding: string | null
@@ -283,6 +289,30 @@ export type Database = {
           },
         ]
       }
+      system_settings: {
+        Row: {
+          id: string
+          key: string
+          updated_at: string | null
+          updated_by: string | null
+          value: string
+        }
+        Insert: {
+          id?: string
+          key: string
+          updated_at?: string | null
+          updated_by?: string | null
+          value: string
+        }
+        Update: {
+          id?: string
+          key?: string
+          updated_at?: string | null
+          updated_by?: string | null
+          value?: string
+        }
+        Relationships: []
+      }
       test_vectordb: {
         Row: {
           content: string | null
@@ -301,66 +331,494 @@ export type Database = {
         }
         Relationships: []
       }
+      uploaded_documents: {
+        Row: {
+          content: string | null
+          created_at: string | null
+          embedding: string | null
+          file_path: string
+          file_size: number | null
+          file_type: string | null
+          id: string
+          metadata: Json | null
+          title: string
+          updated_at: string | null
+          uploaded_by: string
+        }
+        Insert: {
+          content?: string | null
+          created_at?: string | null
+          embedding?: string | null
+          file_path: string
+          file_size?: number | null
+          file_type?: string | null
+          id?: string
+          metadata?: Json | null
+          title: string
+          updated_at?: string | null
+          uploaded_by: string
+        }
+        Update: {
+          content?: string | null
+          created_at?: string | null
+          embedding?: string | null
+          file_path?: string
+          file_size?: number | null
+          file_type?: string | null
+          id?: string
+          metadata?: Json | null
+          title?: string
+          updated_at?: string | null
+          uploaded_by?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string | null
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      weather_data: {
+        Row: {
+          bf: number | null
+          ca_mid: number | null
+          ca_tot: number | null
+          ch_min: number | null
+          created_at: string | null
+          ct: string | null
+          ct_low: number | null
+          ct_mid: number | null
+          ct_top: number | null
+          gst_tm: string | null
+          gst_wd: number | null
+          gst_ws: number | null
+          hm: number | null
+          id: number
+          ir: number | null
+          ix: number | null
+          pa: number | null
+          pr: number | null
+          ps: number | null
+          pt: number | null
+          pv: number | null
+          rn: number | null
+          rn_day: number | null
+          rn_int: number | null
+          rn_jun: number | null
+          sd_day: number | null
+          sd_hr3: number | null
+          sd_tot: number | null
+          si: number | null
+          ss: number | null
+          st_gd: number | null
+          st_sea: number | null
+          stn: number | null
+          ta: number | null
+          td: number | null
+          te_005: number | null
+          te_01: number | null
+          te_02: number | null
+          te_03: number | null
+          tm: string | null
+          ts: number | null
+          vs: number | null
+          wc: number | null
+          wd: number | null
+          wh: number | null
+          wp: number | null
+          ws: number | null
+          ww: string | null
+        }
+        Insert: {
+          bf?: number | null
+          ca_mid?: number | null
+          ca_tot?: number | null
+          ch_min?: number | null
+          created_at?: string | null
+          ct?: string | null
+          ct_low?: number | null
+          ct_mid?: number | null
+          ct_top?: number | null
+          gst_tm?: string | null
+          gst_wd?: number | null
+          gst_ws?: number | null
+          hm?: number | null
+          id?: never
+          ir?: number | null
+          ix?: number | null
+          pa?: number | null
+          pr?: number | null
+          ps?: number | null
+          pt?: number | null
+          pv?: number | null
+          rn?: number | null
+          rn_day?: number | null
+          rn_int?: number | null
+          rn_jun?: number | null
+          sd_day?: number | null
+          sd_hr3?: number | null
+          sd_tot?: number | null
+          si?: number | null
+          ss?: number | null
+          st_gd?: number | null
+          st_sea?: number | null
+          stn?: number | null
+          ta?: number | null
+          td?: number | null
+          te_005?: number | null
+          te_01?: number | null
+          te_02?: number | null
+          te_03?: number | null
+          tm?: string | null
+          ts?: number | null
+          vs?: number | null
+          wc?: number | null
+          wd?: number | null
+          wh?: number | null
+          wp?: number | null
+          ws?: number | null
+          ww?: string | null
+        }
+        Update: {
+          bf?: number | null
+          ca_mid?: number | null
+          ca_tot?: number | null
+          ch_min?: number | null
+          created_at?: string | null
+          ct?: string | null
+          ct_low?: number | null
+          ct_mid?: number | null
+          ct_top?: number | null
+          gst_tm?: string | null
+          gst_wd?: number | null
+          gst_ws?: number | null
+          hm?: number | null
+          id?: never
+          ir?: number | null
+          ix?: number | null
+          pa?: number | null
+          pr?: number | null
+          ps?: number | null
+          pt?: number | null
+          pv?: number | null
+          rn?: number | null
+          rn_day?: number | null
+          rn_int?: number | null
+          rn_jun?: number | null
+          sd_day?: number | null
+          sd_hr3?: number | null
+          sd_tot?: number | null
+          si?: number | null
+          ss?: number | null
+          st_gd?: number | null
+          st_sea?: number | null
+          stn?: number | null
+          ta?: number | null
+          td?: number | null
+          te_005?: number | null
+          te_01?: number | null
+          te_02?: number | null
+          te_03?: number | null
+          tm?: string | null
+          ts?: number | null
+          vs?: number | null
+          wc?: number | null
+          wd?: number | null
+          wh?: number | null
+          wp?: number | null
+          ws?: number | null
+          ww?: string | null
+        }
+        Relationships: []
+      }
+      weather_observations: {
+        Row: {
+          bf: number | null
+          ca_mid: number | null
+          ca_tot: number | null
+          ch_min: number | null
+          ct: string | null
+          ct_low: number | null
+          ct_mid: number | null
+          ct_top: number | null
+          gst_tm: string | null
+          gst_wd: number | null
+          gst_ws: number | null
+          hm: number | null
+          inserted_at: string | null
+          ir: number | null
+          ix: number | null
+          pa: number | null
+          pr: number | null
+          ps: number | null
+          pt: number | null
+          pv: number | null
+          rn: number | null
+          rn_day: number | null
+          rn_int: number | null
+          rn_jun: number | null
+          sd_day: number | null
+          sd_hr3: number | null
+          sd_tot: number | null
+          si: number | null
+          ss: number | null
+          st_gd: number | null
+          st_sea: number | null
+          stn: number | null
+          ta: number | null
+          td: number | null
+          te_005: number | null
+          te_01: number | null
+          te_02: number | null
+          te_03: number | null
+          tm: string | null
+          ts: number | null
+          vs: number | null
+          wc: number | null
+          wd: number | null
+          wh: number | null
+          wp: number | null
+          ws: number | null
+          ww: string | null
+        }
+        Insert: {
+          bf?: number | null
+          ca_mid?: number | null
+          ca_tot?: number | null
+          ch_min?: number | null
+          ct?: string | null
+          ct_low?: number | null
+          ct_mid?: number | null
+          ct_top?: number | null
+          gst_tm?: string | null
+          gst_wd?: number | null
+          gst_ws?: number | null
+          hm?: number | null
+          inserted_at?: string | null
+          ir?: number | null
+          ix?: number | null
+          pa?: number | null
+          pr?: number | null
+          ps?: number | null
+          pt?: number | null
+          pv?: number | null
+          rn?: number | null
+          rn_day?: number | null
+          rn_int?: number | null
+          rn_jun?: number | null
+          sd_day?: number | null
+          sd_hr3?: number | null
+          sd_tot?: number | null
+          si?: number | null
+          ss?: number | null
+          st_gd?: number | null
+          st_sea?: number | null
+          stn?: number | null
+          ta?: number | null
+          td?: number | null
+          te_005?: number | null
+          te_01?: number | null
+          te_02?: number | null
+          te_03?: number | null
+          tm?: string | null
+          ts?: number | null
+          vs?: number | null
+          wc?: number | null
+          wd?: number | null
+          wh?: number | null
+          wp?: number | null
+          ws?: number | null
+          ww?: string | null
+        }
+        Update: {
+          bf?: number | null
+          ca_mid?: number | null
+          ca_tot?: number | null
+          ch_min?: number | null
+          ct?: string | null
+          ct_low?: number | null
+          ct_mid?: number | null
+          ct_top?: number | null
+          gst_tm?: string | null
+          gst_wd?: number | null
+          gst_ws?: number | null
+          hm?: number | null
+          inserted_at?: string | null
+          ir?: number | null
+          ix?: number | null
+          pa?: number | null
+          pr?: number | null
+          ps?: number | null
+          pt?: number | null
+          pv?: number | null
+          rn?: number | null
+          rn_day?: number | null
+          rn_int?: number | null
+          rn_jun?: number | null
+          sd_day?: number | null
+          sd_hr3?: number | null
+          sd_tot?: number | null
+          si?: number | null
+          ss?: number | null
+          st_gd?: number | null
+          st_sea?: number | null
+          stn?: number | null
+          ta?: number | null
+          td?: number | null
+          te_005?: number | null
+          te_01?: number | null
+          te_02?: number | null
+          te_03?: number | null
+          tm?: string | null
+          ts?: number | null
+          vs?: number | null
+          wc?: number | null
+          wd?: number | null
+          wh?: number | null
+          wp?: number | null
+          ws?: number | null
+          ww?: string | null
+        }
+        Relationships: []
+      }
+      규모별사망자수: {
+        Row: {
+          "2004년 사망자수": number | null
+          "2005년 사망자수": number | null
+          "2006년 사망자수": number | null
+          "2007년 사망자수": number | null
+          "2008년 사망자수": number | null
+          "2009년 사망자수": number | null
+          "2010년 사망자수": number | null
+          "2011년 사망자수": number | null
+          "2012년 사망자수": number | null
+          "2013년 사망자수": number | null
+          "2014년 사망자수": number | null
+          "2015년 사망자수": number | null
+          "2016년 사망자수": number | null
+          "2017년 사망자수": number | null
+          "2018년 사망자수": number | null
+          "2019년 사망자수": number | null
+          "2020년 사망자수": number | null
+          "2021년 사망자수": number | null
+          "2022년 사망자수": number | null
+          "2023년 사망자수": number | null
+          구분: string | null
+        }
+        Insert: {
+          "2004년 사망자수"?: number | null
+          "2005년 사망자수"?: number | null
+          "2006년 사망자수"?: number | null
+          "2007년 사망자수"?: number | null
+          "2008년 사망자수"?: number | null
+          "2009년 사망자수"?: number | null
+          "2010년 사망자수"?: number | null
+          "2011년 사망자수"?: number | null
+          "2012년 사망자수"?: number | null
+          "2013년 사망자수"?: number | null
+          "2014년 사망자수"?: number | null
+          "2015년 사망자수"?: number | null
+          "2016년 사망자수"?: number | null
+          "2017년 사망자수"?: number | null
+          "2018년 사망자수"?: number | null
+          "2019년 사망자수"?: number | null
+          "2020년 사망자수"?: number | null
+          "2021년 사망자수"?: number | null
+          "2022년 사망자수"?: number | null
+          "2023년 사망자수"?: number | null
+          구분?: string | null
+        }
+        Update: {
+          "2004년 사망자수"?: number | null
+          "2005년 사망자수"?: number | null
+          "2006년 사망자수"?: number | null
+          "2007년 사망자수"?: number | null
+          "2008년 사망자수"?: number | null
+          "2009년 사망자수"?: number | null
+          "2010년 사망자수"?: number | null
+          "2011년 사망자수"?: number | null
+          "2012년 사망자수"?: number | null
+          "2013년 사망자수"?: number | null
+          "2014년 사망자수"?: number | null
+          "2015년 사망자수"?: number | null
+          "2016년 사망자수"?: number | null
+          "2017년 사망자수"?: number | null
+          "2018년 사망자수"?: number | null
+          "2019년 사망자수"?: number | null
+          "2020년 사망자수"?: number | null
+          "2021년 사망자수"?: number | null
+          "2022년 사망자수"?: number | null
+          "2023년 사망자수"?: number | null
+          구분?: string | null
+        }
+        Relationships: []
+      }
+      질병관리청검역정보: {
+        Row: {
+          검역소: string | null
+          검역일: string | null
+          구분: string | null
+          "내국인 승객수": string | null
+          "내국인 승무원수": number | null
+          "외국인 승객수": string | null
+          "외국인 승무원수": string | null
+          "운송수단 검역수": number | null
+          출발국가: string | null
+          환승객수: string | null
+        }
+        Insert: {
+          검역소?: string | null
+          검역일?: string | null
+          구분?: string | null
+          "내국인 승객수"?: string | null
+          "내국인 승무원수"?: number | null
+          "외국인 승객수"?: string | null
+          "외국인 승무원수"?: string | null
+          "운송수단 검역수"?: number | null
+          출발국가?: string | null
+          환승객수?: string | null
+        }
+        Update: {
+          검역소?: string | null
+          검역일?: string | null
+          구분?: string | null
+          "내국인 승객수"?: string | null
+          "내국인 승무원수"?: number | null
+          "외국인 승객수"?: string | null
+          "외국인 승무원수"?: string | null
+          "운송수단 검역수"?: number | null
+          출발국가?: string | null
+          환승객수?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      binary_quantize: {
-        Args: { "": string } | { "": unknown }
-        Returns: unknown
-      }
-      halfvec_avg: {
-        Args: { "": number[] }
-        Returns: unknown
-      }
-      halfvec_out: {
-        Args: { "": unknown }
-        Returns: unknown
-      }
-      halfvec_send: {
-        Args: { "": unknown }
-        Returns: string
-      }
-      halfvec_typmod_in: {
-        Args: { "": unknown[] }
-        Returns: number
-      }
-      hnsw_bit_support: {
-        Args: { "": unknown }
-        Returns: unknown
-      }
-      hnsw_halfvec_support: {
-        Args: { "": unknown }
-        Returns: unknown
-      }
-      hnsw_sparsevec_support: {
-        Args: { "": unknown }
-        Returns: unknown
-      }
-      hnswhandler: {
-        Args: { "": unknown }
-        Returns: unknown
-      }
-      ivfflat_bit_support: {
-        Args: { "": unknown }
-        Returns: unknown
-      }
-      ivfflat_halfvec_support: {
-        Args: { "": unknown }
-        Returns: unknown
-      }
-      ivfflathandler: {
-        Args: { "": unknown }
-        Returns: unknown
-      }
-      l2_norm: {
-        Args: { "": unknown } | { "": unknown }
-        Returns: number
-      }
-      l2_normalize: {
-        Args: { "": string } | { "": unknown } | { "": unknown }
-        Returns: string
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
       }
       match_documents: {
         Args: { filter?: Json; match_count?: number; query_embedding: string }
@@ -372,6 +830,33 @@ export type Database = {
         }[]
       }
       match_documents_: {
+        Args: { filter?: Json; match_count?: number; query_embedding: string }
+        Returns: {
+          content: string
+          id: number
+          metadata: Json
+          similarity: number
+        }[]
+      }
+      match_documents_2: {
+        Args: { filter?: Json; match_count?: number; query_embedding: string }
+        Returns: {
+          content: string
+          id: number
+          metadata: Json
+          similarity: number
+        }[]
+      }
+      match_documents_3: {
+        Args: { filter?: Json; match_count?: number; query_embedding: string }
+        Returns: {
+          content: string
+          id: number
+          metadata: Json
+          similarity: number
+        }[]
+      }
+      match_documents_a: {
         Args: { filter?: Json; match_count?: number; query_embedding: string }
         Returns: {
           content: string
@@ -423,6 +908,19 @@ export type Database = {
           metadata: Json
           similarity: number
           tags: string[]
+          title: string
+        }[]
+      }
+      search_documents: {
+        Args: {
+          match_count?: number
+          match_threshold?: number
+          query_embedding: string
+        }
+        Returns: {
+          content: string
+          id: string
+          similarity: number
           title: string
         }[]
       }
@@ -501,45 +999,9 @@ export type Database = {
           title: string
         }[]
       }
-      sparsevec_out: {
-        Args: { "": unknown }
-        Returns: unknown
-      }
-      sparsevec_send: {
-        Args: { "": unknown }
-        Returns: string
-      }
-      sparsevec_typmod_in: {
-        Args: { "": unknown[] }
-        Returns: number
-      }
-      vector_avg: {
-        Args: { "": number[] }
-        Returns: string
-      }
-      vector_dims: {
-        Args: { "": string } | { "": unknown }
-        Returns: number
-      }
-      vector_norm: {
-        Args: { "": string }
-        Returns: number
-      }
-      vector_out: {
-        Args: { "": string }
-        Returns: unknown
-      }
-      vector_send: {
-        Args: { "": string }
-        Returns: string
-      }
-      vector_typmod_in: {
-        Args: { "": unknown[] }
-        Returns: number
-      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -666,6 +1128,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const
