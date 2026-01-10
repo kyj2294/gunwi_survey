@@ -58,7 +58,7 @@ export const SingleChoiceChart = ({ title, data, total }: SingleChoiceChartProps
                 <PieChart>
                   <Pie
                     data={data}
-                    cx="35%"
+                    cx="45%"
                     cy="50%"
                     labelLine={false}
                     label={({ name, percentage }) => `${name} (${percentage}%)`}
@@ -89,7 +89,7 @@ export const SingleChoiceChart = ({ title, data, total }: SingleChoiceChartProps
                 <PieChart>
                   <Pie
                     data={data}
-                    cx="35%"
+                    cx="45%"
                     cy="50%"
                     labelLine={false}
                     label={({ name, percentage }) => `${name} (${percentage}%)`}
