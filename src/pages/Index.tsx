@@ -48,7 +48,7 @@ const Index = () => {
   return <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="bg-card border-b">
-        <div className="max-w-[800px] mx-auto px-6 py-8">
+        <div className="max-w-[1024px] mx-auto px-6 py-8">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <div className="p-3 bg-primary rounded-xl shadow-lg">
@@ -67,7 +67,7 @@ const Index = () => {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-[800px] mx-auto px-6 py-12">
+      <main className="max-w-[1024px] mx-auto px-6 py-12">
         {surveyData.length === 0 ? <div className="space-y-12">
             {uploadType === null ? <>
                 <div className="text-center space-y-4">
@@ -237,7 +237,7 @@ const Index = () => {
                 </div>
               </CardContent>
             </Card>
-          </div> : <div className="max-w-[800px] mx-auto space-y-8">
+          </div> : <div className="max-w-[1024px] mx-auto space-y-8">
             <Card className="border-2 shadow-lg">
               <CardHeader>
                 <CardTitle className="text-2xl">분석 결과: {fileName}</CardTitle>
