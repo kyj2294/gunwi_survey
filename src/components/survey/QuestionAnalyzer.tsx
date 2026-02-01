@@ -305,9 +305,57 @@ const checkConsecutiveNumbers = (numbers: number[]): boolean => {
   return consecutiveCount >= 3;
 };
 
-// 향상된 다중선택 검사
+// 향상된 다중선택 검사 (구글 설문조사 세미콜론 패턴 우선 감지)
 const hasEnhancedMultipleChoices = (values: any[]) => {
-  const multipleIndicators = [',', ';', '/', '｜', '·'];
+  // 구글 설문조사 다중선택 패턴: 세미콜론(;)으로 구분
+  // 예: "옵션1;옵션2;옵션3"
+  let semicolonCount = 0;
+  let semicolonSeparators = 0;
+  const allSemicolonChoices: string[] = [];
+  
+  values.forEach(val => {
+    const str = String(val).trim();
+    if (str.includes(';')) {
+      semicolonCount++;
+      const choices = str.split(';').map(s => s.trim()).filter(s => s.length > 0);
+      semicolonSeparators += choices.length - 1;
+      choices.forEach(choice => {
+        if (!allSemicolonChoices.includes(choice)) {
+          allSemicolonChoices.push(choice);
+        }
+      });
+    }
+  });
+  
+  const semicolonRatio = semicolonCount / values.length;
+  
+  // 구글 설문조사 다중선택 패턴 감지: 
+  // 1. 대부분의 응답(50% 이상)에 세미콜론이 있고
+  // 2. 세미콜론으로 분리된 선택지들이 반복되는 패턴
+  if (semicolonRatio > 0.5 && allSemicolonChoices.length > 0) {
+    // 선택지가 반복적으로 나타나는지 확인
+    const choiceFrequency: Record<string, number> = {};
+    values.forEach(val => {
+      const str = String(val).trim();
+      const choices = str.split(';').map(s => s.trim()).filter(s => s.length > 0);
+      choices.forEach(choice => {
+        choiceFrequency[choice] = (choiceFrequency[choice] || 0) + 1;
+      });
+    });
+    
+    // 2회 이상 나타나는 선택지가 있으면 다중선택으로 판단
+    const repeatedChoices = Object.values(choiceFrequency).filter(count => count >= 2).length;
+    if (repeatedChoices >= 2) {
+      return {
+        hasMultiple: true,
+        reason: `구글 설문조사 형식 감지: 세미콜론(;) 구분자로 ${allSemicolonChoices.length}개 선택지, 응답의 ${(semicolonRatio * 100).toFixed(1)}%에서 다중선택 패턴 발견`,
+        confidence: semicolonRatio > 0.7 ? 0.95 : 0.85
+      };
+    }
+  }
+  
+  // 기존 로직: 다른 구분자 검사
+  const multipleIndicators = [',', '/', '｜', '·'];
   let multipleCount = 0;
   let totalSeparators = 0;
   
@@ -316,7 +364,6 @@ const hasEnhancedMultipleChoices = (values: any[]) => {
     const hasMultiple = multipleIndicators.some(indicator => str.includes(indicator));
     if (hasMultiple) {
       multipleCount++;
-      // 구분자 개수 계산
       multipleIndicators.forEach(indicator => {
         totalSeparators += (str.split(indicator).length - 1);
       });
